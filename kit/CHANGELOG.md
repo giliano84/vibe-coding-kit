@@ -1,5 +1,9 @@
 # Kit changelog
 
+## 2026-11-29 (guard env-file follow-up)
+
+- `guard.sh`: `vercel env pull` is allowed only with no filename, `.env.local`, or `.env.development.local` (and `--yes` / `-y` / `--environment=development`). Other destinations (`.env`, `.env.production`, `.env.production.local`) and `--environment=production` stay blocked. Reads of multi-dot real env files (`.env.development.local`, `.env.production.local`) are blocked. `.env.example` and `cp .env.example .env.local` stay allowed. Mock suite: 104 pass, 0 fail.
+
 ## 2026-11-29 (aligned with the Zero to Production setup guide)
 
 - `guard.sh` v4: fails closed when `jq` is missing (v3 exited 0 and blocked nothing); blocks pushes to main or master (`git push origin main`, `HEAD:main`, `branch:main`, `git -C dir push origin main`); blocks any command that names the prod Supabase ref listed in the new `.claude/prod-ref`; allows `cp .env.example .env.local` and `vercel env pull`, which the guide's setup uses. Mock suite: 96 pass, 0 fail (two old ALLOW cases for pushing to main are now BLOCK).

@@ -41,7 +41,7 @@ Then try the hook mocks from the copied kit:
 bash .claude/hooks/run-mocks.sh
 ```
 
-The PreToolUse guard is best-effort, not a security boundary. A script that reads `.env` internally is not caught; the `Read(./.env*)` deny rules and `CLAUDE.md` still apply.
+The PreToolUse guard is best-effort, not a security boundary. A script that reads `.env` internally is not caught; the explicit Read denies for real env files in `kit/.claude/settings.json` (`.env`, `.env.local`, `.env.*.local`, `.env.production*`, `.env.development`) and `CLAUDE.md` still apply. `.env.example` stays readable.
 
 ## Recommended default kit
 

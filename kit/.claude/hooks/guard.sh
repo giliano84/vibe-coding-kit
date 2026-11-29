@@ -34,10 +34,13 @@ echo "$CMD" | grep -Eq "${GIT_PRE}(reset[[:space:]]+--hard|clean[[:space:]]+-[a-
 
 # .env access. Strip the safe template names first so `cat .env .env.example` is still caught.
 ENV_CMD=$(echo "$CMD" | sed -E 's/\.env\.(example|sample|template)([^a-zA-Z0-9_]|$)/__SAFE_ENV__\2/g')
-# Writing secrets into .env.local without showing them is fine: copying a template to it, or vercel env pull.
-ENV_CMD=$(echo "$ENV_CMD" | sed -E 's/(^|[;&|[:space:]])cp[[:space:]]+(-n[[:space:]]+)?(\.\/)?__SAFE_ENV__[[:space:]]+(\.\/)?\.env\.local([[:space:];&|]|$)/\1__SAFE_COPY__\5/g; s/(^|[;&|[:space:]])((npx|bunx)[[:space:]]+)?vercel[[:space:]]+env[[:space:]]+pull([[:space:]]+(--[a-z-]+(=[^[:space:];&|]+)?|--yes|-y))*([[:space:]]+(\.\/)?\.env\.(local|development\.local))?([[:space:];&|]|$)/\1__SAFE_PULL__ /g')
-# A reference to a real .env file: .env or .env.<something>, not process.env / os.environ / dotenv
-ENV_REF='(^|[^a-zA-Z0-9_])\.env(\.[a-zA-Z0-9_]+)?([^a-zA-Z0-9_.]|$)'
+# Writing secrets into .env.local without showing them is fine: copying a template to it,
+# or `vercel env pull` with no filename / .env.local / .env.development.local (dev only).
+# Any other destination stays in the command so the checks below still block it.
+ENV_CMD=$(echo "$ENV_CMD" | sed -E 's/(^|[;&|[:space:]])cp[[:space:]]+(-n[[:space:]]+)?(\.\/)?__SAFE_ENV__[[:space:]]+(\.\/)?\.env\.local([[:space:];&|]|$)/\1__SAFE_COPY__\5/g; s/(^|[;&|[:space:]])((npx|bunx)[[:space:]]+)?vercel[[:space:]]+env[[:space:]]+pull([[:space:]]+(--yes|-y|--environment=development))*(([[:space:]]+(\.\/)?\.env\.(development\.)?local([[:space:]]*[;&|]|$))|([[:space:]]*[;&|]|$))/\1__SAFE_PULL__ /g')
+# A reference to a real .env file: .env or .env.<one or more segments>, not process.env / os.environ / dotenv.
+# Multiple segments matter: .env.development.local and .env.production.local are real env files.
+ENV_REF='(^|[^a-zA-Z0-9_])\.env(\.[a-zA-Z0-9_]+)*([^a-zA-Z0-9_.]|$)'
 if echo "$ENV_CMD" | grep -Eq "$ENV_REF"; then
   # Shell readers / copiers / editors
   echo "$ENV_CMD" | grep -Eq '(^|[^a-zA-Z0-9_.])(cat|less|more|head|tail|bat|grep|egrep|fgrep|rg|ag|source|cp|mv|scp|rsync|sed|awk|gawk|cut|sort|uniq|nl|tac|rev|xxd|od|hexdump|base64|strings|dd|tee|vi|vim|nvim|nano|emacs|code|open|curl|wget|nc|jq|yq|env|export|xargs|find)([^a-zA-Z0-9_]|$)' && block "reading .env files"
@@ -46,6 +49,10 @@ if echo "$ENV_CMD" | grep -Eq "$ENV_REF"; then
   # Redirection from .env (e.g. `while read l; do ...; done < .env`) or dot-sourcing (`. .env`)
   echo "$ENV_CMD" | grep -Eq "(<|(^|[;&|[:space:]])\.)[[:space:]]*[\"']?[^[:space:];&|]*\.env" && block "reading .env files"
 fi
+
+# `vercel env pull --environment=production` writes production secrets into an env file
+# (explicit path, or the default .env.local). Development pulls are the safe case above.
+echo "$CMD" | grep -Eq '(^|[^a-zA-Z0-9_.])((npx|bunx)[[:space:]]+)?vercel[[:space:]]+env[[:space:]]+pull[[:space:]][^;&|]*--environment(=|[[:space:]]+)production([^a-zA-Z0-9_]|$)' && block "vercel env pull of production"
 
 echo "$CMD" | grep -Eqi 'drop[[:space:]]+(database|schema)|supabase[[:space:]]+db[[:space:]]+reset|truncate[[:space:]]+table' && block "destructive database command"
 echo "$CMD" | grep -Eq '(curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z)?sh' && block "pipe-to-shell"

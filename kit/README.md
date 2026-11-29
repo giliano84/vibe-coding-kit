@@ -156,4 +156,4 @@ From this kit directory:
 bash .claude/hooks/run-mocks.sh
 ```
 
-The guard is best-effort, not a security boundary. A script file that reads `.env` internally is not caught; the `Read(./.env*)` deny rules and `CLAUDE.md` still apply.
+The guard is best-effort, not a security boundary. A script file that reads `.env` internally is not caught; the explicit Read denies for real env files in `.claude/settings.json` (`.env`, `.env.local`, `.env.*.local`, `.env.production*`, `.env.development`) and `CLAUDE.md` still apply. `.env.example` stays readable.
