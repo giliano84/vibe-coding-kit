@@ -10,6 +10,14 @@ Matches the guide's Step 7 suggestions "It doesn't have to be a straight line". 
 - `CHEATSHEET.md`: new section "You don't have to go in a straight line".
 - No guard or permission changes. Commit, push, `gh pr create --draft`, `git switch`, `git stash` and updating from `main` already pass the guard; commands outside the allow list still ask.
 
+## 2026-11-29 (match the guide's Step 4 kit copy)
+
+The guide's Step 4 now copies the kit instead of having Claude write the guardrails, `CLAUDE.md` and the pre-push hook. Step 2 installs `jq`. The READMEs now match.
+
+- Copying: `.claude/`, `.githooks/` and `CLAUDE.md` only. Not the kit's `README.md`, not `docs/app-spec.md` (unless there is no plan yet), and not `.github/`: the guide adds `ci.yml` in Step 6 and `migrate-prod.yml` in Step 7, after the secret exists. `cp -r kit/. .` is gone.
+- Supabase CLI: use the one from the guide's Step 2, not a project devDependency. The workflows keep the `3.4.0` pin; set it to the version you use.
+- Branch protection: the guide makes a private repo, where the Free plan doesn't enforce it. The READMEs no longer say to keep the repo public.
+
 ## 2026-11-29 (catalog export from Notion)
 
 - `catalog/catalog.csv` and `catalog/catalog.md`: refreshed from Notion after PR #5. The CLAUDE.md row now includes the PR #3 and PR #5 notes (eleven rules). The guard row is 195/195. The `code-review` row notes that the README warning ships in the kit. The Ruflo skip note again includes small-factory automation. Same rows, columns and statuses.
