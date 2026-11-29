@@ -1,0 +1,41 @@
+# Kit changelog
+
+## 2026-11-28 (planning pack and visuals)
+
+- Superpowers is the single optional planning pack. Install project-scoped (`claude plugin marketplace add anthropics/claude-plugins-official --scope project`, then `claude plugin install superpowers@claude-plugins-official --scope project`). Teach only `/superpowers:brainstorming` and `/superpowers:writing-plans` first. Plugin files still land in `~/.claude/plugins/`; cleanup steps and the claude.ai-synced note are in `README.md`.
+- Removed planning-with-files from the kit docs and `shortlist.md` (head-to-head on Nov 28: Superpowers' on-disk design + plan was enough to resume a new session, and it includes the brainstorming students wanted).
+- Deleted `.claude/commands/plan-files.md`. Its checklist (files, Supabase/RLS, how to verify, wait for approval) is now a short rule in `CLAUDE.md`, next to native `/plan`.
+- Documented Claude Whiteboards as a claude.ai / Desktop mention only (sketch, then build in Claude Code; not available in the terminal) and skipped Excalidraw (no render in the terminal; use Mermaid in markdown).
+- Default kit slash commands are now `/review-stack` and `/db-migrate` only.
+
+
+## 2026-11-28
+
+- Replaced `.claude/hooks/guard.sh` with a tightened regex (Round 1 test findings). The previous script is saved next to it as `guard.sh.orig`.
+- Still blocks the original cases (`rm -rf`, `git push --force` / `-f`, `git reset --hard`, `cat .env`, etc.) and still allows safe ones (`rm file.txt`, `rm -f`, `git push origin main`, `cat .env.example`).
+- Additionally blocks: `git -C <dir> push --force` and `git -C <dir> reset --hard`; split-flag recursive rm (`rm -r`, `rm -r -f`, `rm --force -r`); quoted `.env` paths (`cat '.env'`); and `sed` / `awk` / `cut` reading `.env`.
+- Re-ran the 47 mock PreToolUse cases against this kit copy: 47 pass, 0 fail. Interpreter one-liners such as `python3 -c '...open(".env")'` remain unblocked (best-effort guard, not a security boundary).
+- No other kit files were changed in this update.
+
+## 2026-11-28 (second update)
+
+- `.claude/hooks/guard.sh`: closed the remaining `.env` gaps. Interpreter one-liners that reference a real `.env` file are now blocked (`python`/`python3` incl. absolute paths, `node`, `ruby`, `perl`, `php`, `deno`, `bun`, `npx`/`tsx`, `bash -c`/`sh -c`). Also blocks more readers (`xxd`, `base64`, `od`, `strings`, `dd`, `tee`, `jq`, editors, etc.), `< .env` redirection, `. ./.env` dot-sourcing, and `cat .env .env.example` (template names are stripped before checking instead of exempting the whole command). `process.env`, `os.environ`, `dotenv` package installs, `.env.example` / `.env.sample` / `.env.template`, and `echo .env >> .gitignore` stay allowed. Previous version saved as `guard.sh.v2`.
+- `.claude/settings.json`: added deny entries `Bash(git push -f *)` and `Bash(rm -fr *)` alongside the existing `--force` / `-rf` ones.
+- Added `.claude/hooks/run-mocks.sh` (71 mock PreToolUse cases: the 47 earlier ones plus 24 new). Result: 71 pass, 0 fail. The previous guard fails 13 of the new cases.
+- Still best-effort: a script file that reads `.env` internally (e.g. `node scripts/x.js`) is not caught; the `Read(./.env*)` permission denies and CLAUDE.md rules remain the main guard.
+
+## 2026-11-28 (native overlap)
+
+- Renamed kit slash commands so they no longer clash with Claude Code 2.1.332 built-ins: `/plan` → `/plan-files`, `/review` → `/review-stack`.
+- Removed the kit `/ship` command. Students should use native `/ship` (beta, Claude Code 2.1.330+) and native `/code-review`. The old command’s only Vercel-specific step was “check the preview after the PR opens”; that is now documented next to native `/ship`. No `/ship-vercel` command was added.
+- Native `/code-review` is the default review path. The `code-reviewer` subagent is documented as an optional extra pass. The `code-review-and-quality` skill pack is optional, not default.
+- Added `README.md` with install notes. Optional UI UX Pro Max: run `npx -y ui-ux-pro-max-cli init --ai claude` (not `--global`), then delete `banner-design`, `brand`, `design`, `design-system`, `slides`, and `ui-styling` so `design` and `slides` do not shadow native `/design` and `/slides`. `planning-with-files` is also optional.
+- `CLAUDE.md` now points at the native commands and the renamed kit commands. `/db-migrate`, guard.sh v3, hooks, permissions, and the RLS auditor are unchanged.
+- `.claude/hooks/run-mocks.sh` now finds `guard.sh` next to itself, so it can be run from the kit root. Re-ran the suite: **71 pass, 0 fail**.
+
+## 2026-11-28 (Graphify retest)
+
+- Finished the Round 3 Graphify test (was PARTIAL). **Keep as an optional advanced extra**, not the default kit. Setup steps are in `README.md`. No Graphify hooks or files were added to the default kit copy.
+- Fixes that made it reliable, all project-scoped: hook commands use `"$CLAUDE_PROJECT_DIR"/.venv/bin/graphify` (official `install --project` still writes a bare `graphify`, which exits 127 unless the venv is on `PATH`); `CLAUDE.md` commands use `.venv/bin/graphify`; a `.graphifyignore` excludes skill packs, `.venv`, `node_modules`, `.next`, `graphify-out`, `.planning`, `.playwright-mcp`, and similar; `graphifyy[sql]` in the project venv so `supabase/migrations` is indexed.
+- Retest in the Round 3 test repo (see `results/round3-graphify-retest/NOTES.md`): rebuild went from 3,075 nodes (mostly skill-pack scripts) to 49 app-focused nodes. Live Haiku `claude -p` (venv not on `PATH`, ~$0.0053): hooks fired with status 0, no `command not found`; Claude ran `.venv/bin/graphify query` first and answered from the graph. Claude Code 2.1.332 has no native AST knowledge-graph equivalent.
+
