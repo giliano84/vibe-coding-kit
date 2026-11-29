@@ -2,23 +2,18 @@
 
 # Project: <name>
 
-Stack: Next.js (App Router, TypeScript) from the Supabase starter, Supabase (Postgres, Auth, RLS), Vercel, GitHub.
+Stack: Next.js (App Router, TypeScript), Supabase (Postgres, Auth, RLS), Vercel, GitHub.
 
 ## Commands
-- `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`. Vercel builds every PR, so CI doesn't run `next build`.
-- Schema changes are migrations in `supabase/migrations/`, applied to dev with `supabase db push --remote` (dry run first). After each migration run `supabase gen types typescript --remote > lib/database.types.ts`.
-- Before I merge, run native `/code-review` on the PR if your version has it.
-- `/db-migrate` writes a migration and does not apply it. `/review-stack` is an extra read-only pass on secrets, RLS and the Vercel build.
+- `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- `/review-stack` runs those checks and a browser smoke test. It does not replace native `/code-review`.
 
 ## Rules
-- Plan first for anything touching more than 2 files: restate the goal, list files to change, list Supabase changes separately, say how you'll verify (commands, pages to click), then wait for my approval.
-- Never push to main. Work on a branch and open a PR with `gh pr create`. Never merge; I review and merge. Never force-push.
-- Track work in GitHub Issues: a new idea becomes an issue (`gh issue create --label idea`), not code. Each PR says `Closes #<issue>`.
-- Never run commands against the prod database. Prod gets migrations only from the GitHub Action after a merge.
-- Every new table gets Row Level Security with explicit policies. If a query returns nothing or "permission denied", find the missing policy; never use the secret (service role) key to get around it.
-- Every new table and column gets a plain-words `comment on` in its migration. Naming: tables plural snake_case, primary key `id` (uuid), foreign keys `<table>_id`, `created_at`/`updated_at`, `is_`/`has_` booleans.
-- Show me the schema before creating a table. Ask before adding an npm package. Keep migrations additive.
-- Secrets live only in `.env.local` (git-ignored) and Vercel env vars. Never read, print or commit them. Only `NEXT_PUBLIC_` vars reach the browser; never put a secret in one.
-- After UI changes, check the page in the browser before saying it's done.
-- When a bug teaches something about this project, add one line about it here.
-- Explain what you did in plain language; I am learning.
+1. When I give you a diagram, image, or brainstorm, turn it into a short plan in `docs/app-spec.md` (or a plan file) and wait for my approval before editing anything else. Do the same before a change that touches more than one area: restate the goal, list the files, list Supabase changes separately, and say how you will check it.
+2. After you build, smoke-test the change yourself in a browser before you open a PR. Use the browser Claude Code already has (the desktop Browser pane, or Chrome if this session was started with `claude --chrome`). If neither is available, use Playwright with `npx playwright` against the dev server or the Vercel preview. Say what you clicked and what you saw, and include screenshots. Do not add an MCP server.
+3. Before you say you are done, run lint, typecheck, and tests. Report which checks ran and what passed. If a script is missing, say so and skip only that one.
+4. Work on a branch and open a PR. Never push to main and never force-push. Do not merge. I merge when the GitHub check is green and I have looked at the Vercel preview.
+5. Secrets stay in `.env.local` (git-ignored) and in Vercel env vars. Never read, print, or commit them. Only `NEXT_PUBLIC_` vars belong in the browser. Never use the service-role key to get around a permission error.
+6. Every new table needs Row Level Security and explicit policies. If a query is denied, fix the policy.
+7. Schema changes are SQL files in `supabase/migrations/`. Apply them to dev with `supabase db push --remote --dry-run`, then `supabase db push --yes --remote`, and only after `supabase projects list` and `supabase status` show the linked project is dev. Keep each release additive: no renames or drops in the same change. Never apply migrations to prod yourself, and never set, read, or print `SUPABASE_PROD_DB_URL`. Prod gets migrations only from the migrate-prod GitHub Action after I merge.
+8. Explain what you did in plain language. I am learning.

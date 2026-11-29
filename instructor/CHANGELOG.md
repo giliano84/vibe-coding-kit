@@ -1,5 +1,28 @@
 # Kit changelog
 
+Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
+
+## 2026-11-29 (audience wording, lighter CI)
+
+- Wording: the docs, workflow comments and mock script now speak to you and your project. Audience framing is gone from `CHEATSHEET.md`, `README.md`, `kit/README.md`, `instructor/` and both workflows. History notes in `catalog/` and `results/` are unchanged.
+- `ci.yml`: removed `npm run build --if-present`. The step is now "Install, lint, typecheck, and test". Vercel already builds every pull request.
+- Unchanged: `db-check` (`supabase db start`, `db reset --no-seed`, `db advisors --type security --fail-on warn`, CLI 3.4.0) and `migrate-prod.yml` (concurrency group, `supabase db push --remote="$SUPABASE_PROD_DB_URL" --yes`).
+
+## 2026-11-29 (prod migrations from GitHub Actions)
+
+- Added `kit/.github/workflows/migrate-prod.yml`. On push to `main` (migration files or the workflow) and on `workflow_dispatch`, it runs `supabase db push --remote="$SUPABASE_PROD_DB_URL" --yes`. CLI 3.4.0 help: `--remote` takes a ref, branch, or database URL. `--db-url` is not in that help. The secret is passed only through `env:`.
+- `ci.yml` gained a `db-check` job with no secrets. It skips when there is no `supabase/` folder. Otherwise it runs `supabase db start`, then `supabase db reset --no-seed` (local by default in 3.4.0; `--local` is not in the help), then `supabase db advisors --type security --fail-on warn`.
+- Removed the `/db-migrate` slash command. Dev applies with `supabase db push --remote`. Prod applies only from the Action. The guard still allows a bare `--remote` and blocks a postgres URL and the secret's name. Mock suite: 194 pass, 0 fail.
+
+## 2026-11-29 (harden, trim, cheat sheet)
+
+- Guard fails closed on empty or malformed input, is invoked with `bash`, and the PreToolUse hook sets `"onFailure": "block"`. Push blocks cover `+main`, quoted `main`, `--all`, `--mirror`, `gh api …/merge`, and any `git push` while `HEAD` is `main` or `master`. Env checks cover `vercel pull`, preview and production pulls, other destinations, nested `.env` paths, globs, and the extra readers (`diff`, `paste`, `tar`, `ln`, `git show`, `gh gist`). Also blocks absolute-path `rm`, `npx supabase@* db reset`, `supabase --debug db reset`, `psql … DROP`, `vercel --prod`, `vercel env rm`, and `bash <(curl …)`.
+- Settings: exact `main` / `master` deny names so `main-menu` is allowed; `gh api` asks, and obvious non-GET methods are denied; read denies are unanchored (any depth) and include `.vercel/**`; `Edit` denies cover `.claude/**` and `.githooks/**`. Narrow write allow list: `git add`, `git commit`, `git push origin HEAD`, `git switch -c`, `npm run`, `gh pr create`.
+- Removed `code-reviewer`, `test-runner`, and `format.sh`. Lint, typecheck, and tests are a `CLAUDE.md` rule and part of `/review-stack`. Kept the RLS auditor, `notify.sh`, and the status line. `/review-stack` also smoke-tests in the browser. `/db-migrate` is documented for database changes and checks the linked project is dev.
+- `CLAUDE.md` is about eight rules and ships `docs/app-spec.md` so `@docs/app-spec.md` resolves. The cheat sheet is `CHEATSHEET.md` at the kit repo root (six steps, Fable at high effort for planning).
+- `kit/.github/workflows/ci.yml` runs install, lint, typecheck, test, build, and a pinned gitleaks scan on pull requests. Setup requires branch protection on public `main` and the `ci` check. Supabase CLI is pinned to v3.
+- Mock suite moved to `instructor/run-mocks.sh`: 183 pass, 0 fail.
+
 ## 2026-11-29 (guard env-file follow-up)
 
 - `guard.sh`: `vercel env pull` is allowed only with no filename, `.env.local`, or `.env.development.local` (and `--yes` / `-y` / `--environment=development`). Other destinations (`.env`, `.env.production`, `.env.production.local`) and `--environment=production` stay blocked. Reads of multi-dot real env files (`.env.development.local`, `.env.production.local`) are blocked. `.env.example` and `cp .env.example .env.local` stay allowed. Mock suite: 104 pass, 0 fail.
@@ -16,8 +39,8 @@
 
 ## 2026-11-28 (planning pack and visuals)
 
-- Superpowers is the single optional planning pack. Install project-scoped (`claude plugin marketplace add anthropics/claude-plugins-official --scope project`, then `claude plugin install superpowers@claude-plugins-official --scope project`). Teach only `/superpowers:brainstorming` and `/superpowers:writing-plans` first. Plugin files still land in `~/.claude/plugins/`; cleanup steps and the claude.ai-synced note are in `README.md`.
-- Removed planning-with-files from the kit docs and `shortlist.md` (head-to-head on Nov 28: Superpowers' on-disk design + plan was enough to resume a new session, and it includes the brainstorming students wanted).
+- Superpowers is the single optional planning pack. Install project-scoped (`claude plugin marketplace add anthropics/claude-plugins-official --scope project`, then `claude plugin install superpowers@claude-plugins-official --scope project`). Start with only `/superpowers:brainstorming` and `/superpowers:writing-plans` first. Plugin files still land in `~/.claude/plugins/`; cleanup steps and the claude.ai-synced note are in `README.md`.
+- Removed planning-with-files from the kit docs and `shortlist.md` (head-to-head on Nov 28: Superpowers' on-disk design + plan was enough to resume a new session, and it includes brainstorming).
 - Deleted `.claude/commands/plan-files.md`. Its checklist (files, Supabase/RLS, how to verify, wait for approval) is now a short rule in `CLAUDE.md`, next to native `/plan`.
 - Documented Claude Whiteboards as a claude.ai / Desktop mention only (sketch, then build in Claude Code; not available in the terminal) and skipped Excalidraw (no render in the terminal; use Mermaid in markdown).
 - Default kit slash commands are now `/review-stack` and `/db-migrate` only.
@@ -41,7 +64,7 @@
 ## 2026-11-28 (native overlap)
 
 - Renamed kit slash commands so they no longer clash with Claude Code 2.1.332 built-ins: `/plan` → `/plan-files`, `/review` → `/review-stack`.
-- Removed the kit `/ship` command. Students should use native `/ship` (beta, Claude Code 2.1.330+) and native `/code-review`. The old command’s only Vercel-specific step was “check the preview after the PR opens”; that is now documented next to native `/ship`. No `/ship-vercel` command was added.
+- Removed the kit `/ship` command. Use native `/ship` (beta, Claude Code 2.1.330+) and native `/code-review`. The old command’s only Vercel-specific step was “check the preview after the PR opens”; that is now documented next to native `/ship`. No `/ship-vercel` command was added.
 - Native `/code-review` is the default review path. The `code-reviewer` subagent is documented as an optional extra pass. The `code-review-and-quality` skill pack is optional, not default.
 - Added `README.md` with install notes. Optional UI UX Pro Max: run `npx -y ui-ux-pro-max-cli init --ai claude` (not `--global`), then delete `banner-design`, `brand`, `design`, `design-system`, `slides`, and `ui-styling` so `design` and `slides` do not shadow native `/design` and `/slides`. `planning-with-files` is also optional.
 - `CLAUDE.md` now points at the native commands and the renamed kit commands. `/db-migrate`, guard.sh v3, hooks, permissions, and the RLS auditor are unchanged.

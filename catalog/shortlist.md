@@ -1,4 +1,4 @@
-> **Historical snapshot (November 27, 2026).** This was the original 14-item shortlist used to design and test the kit. Later rounds changed some recommendations: Superpowers is now the single optional planning pack, planning-with-files is rejected, kit slash commands are `/review-stack` and `/db-migrate` only (planning rules live in `CLAUDE.md`), and several skill packs moved to optional. For current guidance, start with the root [README](../README.md), [kit/README.md](../kit/README.md), and [catalog.md](catalog.md).
+> **Historical snapshot (November 27, 2026).** This was the original 14-item shortlist used to design and test the kit. Later rounds changed some recommendations: Superpowers is now the single optional planning pack, planning-with-files is rejected, the kit slash command is `/review-stack` (planning rules live in `CLAUDE.md`; prod migrations run from a GitHub Action), and several skill packs moved to optional. For current guidance, start with the root [README](../README.md), [kit/README.md](../kit/README.md), and [catalog.md](catalog.md).
 
 # Claude Code add-ons for vibe coding: project-scoped shortlist (Nov 27, 2026)
 

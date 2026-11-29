@@ -1,0 +1,94 @@
+# Copied into your project with the kit.
+# Branch protection on main should require this job (the check name is "ci").
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Install, lint, typecheck, and test
+        # No build here: Vercel already builds every pull request.
+        shell: bash
+        run: |
+          set -eu
+          if [ ! -f package.json ]; then
+            echo "No package.json; skipping npm steps."
+            exit 0
+          fi
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm run test --if-present
+
+      - name: Secret scan
+        # Personal GitHub accounts need no license. Organization repos need a free
+        # GITLEAKS_LICENSE secret. Never commit a license key.
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # No secrets. Skips cleanly when the project has no supabase/ folder yet.
+  db-check:
+    name: db-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look for a supabase folder
+        id: supabase
+        shell: bash
+        run: |
+          if [ -d supabase ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No supabase/ folder yet; skipping the database check."
+          fi
+
+      - name: Install Supabase CLI
+        if: steps.supabase.outputs.present == 'true'
+        # Same pin as migrate-prod.yml. Keep the version you tested.
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.4.0
+
+      - name: Apply migrations and run security advisors
+        if: steps.supabase.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -eu
+          # CLI 3.4.0 help: `db start` only starts local Postgres.
+          # `db reset` with no --remote rebuilds that local database from
+          # supabase/migrations ("Resets a database to current migrations",
+          # local by default). --local and --db-url are not in this version's help.
+          # --no-seed skips seed SQL so the check is the migrations.
+          # `db advisors --type security --fail-on warn` is local by default and
+          # exits non-zero on warnings. Both flags are in `supabase db advisors --help`.
+          supabase db start
+          supabase db reset --no-seed
+          supabase db advisors --type security --fail-on warn

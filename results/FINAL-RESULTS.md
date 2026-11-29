@@ -43,7 +43,7 @@ Updated Nov 28, 2026 (America/New_York) after the Superpowers vs planning-with-f
 1. `CLAUDE.md` (warn that it overwrites; replace the `<name>` placeholder).
 2. `.claude/settings.json` permissions + hooks (including the `-f` / `-fr` deny entries).
 3. `.claude/hooks/guard.sh` (v3) and `format.sh` / `notify.sh`.
-4. Kit slash commands `/review-stack` and `/db-migrate`. Teach native `/plan` (plan mode), native `/code-review` as the **default review** (alias `/review`), and native `/ship` (beta, Claude Code 2.1.330+) to commit, open a PR, review, and watch CI. After `/ship` opens a PR, check the Vercel preview. There is no kit `/ship` and no kit `/plan-files`; the files / Supabase / RLS / verification checklist is in `CLAUDE.md`.
+4. Kit slash command `/review-stack`. Teach native `/plan` (plan mode), native `/code-review` as the **default review** (alias `/review`), and native `/ship` (beta, Claude Code 2.1.330+) to commit, open a PR, review, and watch CI. After `/ship` opens a PR, check the Vercel preview. There is no kit `/ship` and no kit `/plan-files`; the files / Supabase / RLS / verification checklist is in `CLAUDE.md`. Prod migrations run from the migrate-prod GitHub Action, not from a slash command.
 5. Subagents: `test-runner`, `supabase-rls-auditor`, and optional `code-reviewer` (a short Must/Should/Nice extra pass — not a substitute for `/code-review`).
 6. Statusline + notifications.
 7. Context7 MCP (no login).
@@ -99,7 +99,7 @@ The mock suite lives at `kit/.claude/hooks/run-mocks.sh` (and `kit/.claude/hooks
 
 11. **Don't use `dontAsk` / `bypassPermissions` as a shortcut.** Context7's first live call was denied under `dontAsk`. Prefer `--allowedTools` / `--disallowedTools`.
 
-12. **Don't name kit commands `/plan`, `/review`, or `/ship`.** On Claude Code 2.1.332 those are native: `/plan` is plan mode, `/review` is an alias of `/code-review`, and `/ship` (beta, 2.1.330+) is reserved in interactive sessions. Use the kit's `/review-stack` and `/db-migrate`, and the plan-first checklist in `CLAUDE.md`. After native `/ship` opens a PR, check the Vercel preview.
+12. **Don't name kit commands `/plan`, `/review`, or `/ship`.** On Claude Code 2.1.332 those are native: `/plan` is plan mode, `/review` is an alias of `/code-review`, and `/ship` (beta, 2.1.330+) is reserved in interactive sessions. Use the kit's `/review-stack` and the plan-first checklist in `CLAUDE.md`. Prod migrations run from the GitHub Action, not from a slash command. After native `/ship` opens a PR, check the Vercel preview.
 
 ---
 

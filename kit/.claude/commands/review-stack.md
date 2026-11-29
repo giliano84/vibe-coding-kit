@@ -1,11 +1,10 @@
 ---
-description: Extra read-only review for secrets, RLS and the Vercel build. Default review is native /code-review
+description: Run lint, typecheck, and tests, then smoke-test the change in a browser before a PR
 disable-model-invocation: true
-allowed-tools: Bash(git diff *) Bash(git status *)
 ---
-Native `/code-review` (alias `/review`) is the default review path. This command is an extra, read-only pass for this stack. Do not treat it as a replacement for `/code-review`.
+Native `/code-review` is the code review. This command is an extra pass for this stack. Do not edit files. Do not add an MCP server.
 
-Review my current uncommitted changes (`git diff` and `git diff --staged`).
-Report in three lists: Must fix, Should fix, Nice to have. Check specifically for:
-exposed secrets, missing auth checks, Supabase tables without RLS, missing error handling,
-and anything that would break the Vercel build. Do not edit files. Extra focus: $ARGUMENTS
+1. Review the current uncommitted changes (`git diff` and `git diff --staged`). Report Must fix, Should fix, and Nice to have. Look for exposed secrets, missing auth, Supabase tables without RLS, missing error handling, and anything that would break the Vercel build.
+2. Run `npm run lint`, `npm run typecheck` (or `npx tsc --noEmit` when there is no typecheck script), and `npm test`. Skip a command only when `package.json` has no such script, and say that you skipped it. Report which checks ran and what passed.
+3. Smoke-test the change in a browser. Use the browser Claude Code already has when this session has it: the desktop Browser pane, or Chrome integration when the session was started with `claude --chrome`. Otherwise use Playwright (`npx playwright`) against the dev server (`npm run dev`) or the Vercel preview URL. Report what you clicked and what you saw, and include screenshots.
+4. Do not open the PR until those checks and the smoke test are done. Extra focus: $ARGUMENTS
