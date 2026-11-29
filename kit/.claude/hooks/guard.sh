@@ -134,6 +134,11 @@ if echo "$ENV_CMD" | grep -Eq "$ENV_REF"; then
   echo "$ENV_CMD" | grep -Eq '(^|[^a-zA-Z0-9_])gh[[:space:]]+gist[[:space:]]' && block "gh gist of an env file"
 fi
 
+# Dev migrations use a bare `supabase db push --remote` (the linked project).
+# Prod is the migrate-prod Action. Block a database URL or the prod secret's name.
+echo "$CMD" | grep -Fq 'SUPABASE_PROD_DB_URL' && block "prod database secret (set it yourself; do not show it to Claude)"
+echo "$CMD" | grep -Eqi -- '--remote=[^[:space:];&|]*postgres(ql)?://' && block "db push to a database URL (prod migrations run from the GitHub Action)"
+
 # Destructive database commands. Flags and a version tag may sit between supabase and `db reset`.
 echo "$CMD" | grep -Eqi 'drop[[:space:]]+(database|schema|table)|truncate[[:space:]]+table' && block "destructive database command"
 echo "$CMD" | grep -Eqi '(^|[^a-zA-Z0-9_])((npx|bunx)[[:space:]]+)?supabase(@[^[:space:];&|]+)?([[:space:]]+--[^[:space:];&|]+)*[[:space:]]+db[[:space:]]+reset([^a-zA-Z0-9_]|$)' && block "supabase db reset"

@@ -48,3 +48,47 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # No secrets. Skips cleanly when the project has no supabase/ folder yet.
+  db-check:
+    name: db-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Look for a supabase folder
+        id: supabase
+        shell: bash
+        run: |
+          if [ -d supabase ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No supabase/ folder yet; skipping the database check."
+          fi
+
+      - name: Install Supabase CLI
+        if: steps.supabase.outputs.present == 'true'
+        # Same pin as migrate-prod.yml. Students should keep the version they tested.
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.4.0
+
+      - name: Apply migrations and run security advisors
+        if: steps.supabase.outputs.present == 'true'
+        shell: bash
+        run: |
+          set -eu
+          # CLI 3.4.0 help: `db start` only starts local Postgres.
+          # `db reset` with no --remote rebuilds that local database from
+          # supabase/migrations ("Resets a database to current migrations",
+          # local by default). --local and --db-url are not in this version's help.
+          # --no-seed skips seed SQL so the check is the migrations.
+          # `db advisors --type security --fail-on warn` is local by default and
+          # exits non-zero on warnings. Both flags are in `supabase db advisors --help`.
+          supabase db start
+          supabase db reset --no-seed
+          supabase db advisors --type security --fail-on warn
