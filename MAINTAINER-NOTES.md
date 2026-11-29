@@ -1,6 +1,6 @@
 # Maintainer notes
 
-The setup guide "Zero to Production with Claude Code, GitHub, Supabase & Vercel" is the source of truth. When the kit and the guide disagree, the kit changes to match the guide, unless the owner says otherwise or the guide is unequivocally wrong.
+The setup guide "Zero to Production with Claude Code, GitHub, Supabase & Vercel" is the source of truth. When the kit and the guide disagree, the kit changes to match the guide, unless the owner says otherwise. If the guide looks wrong, flag it to the owner. Don't change the kit to work around it.
 
 To-do list for the repo owner before sharing this repo more widely. Delete each line when it's done, and delete this file when the list is empty. Keep the source-of-truth line above.
 
@@ -8,7 +8,7 @@ The test machine's nickname has been removed from the working tree (catalog note
 
 ## Before sharing
 
-- [ ] Rewrite for the real audience: private individuals building their own apps. Done on 2026-11-29 for the top-level docs, `kit/` and `instructor/`. Still to do: the history notes in `catalog/` and `results/`, and decide whether to rename the `instructor/` folder.
+- [ ] Rewrite for the real audience: private individuals building their own apps. Done on 2026-11-29 for the top-level docs, `kit/`, `instructor/`, `catalog/catalog.md` and `catalog/catalog.csv`. Still to do: the same wording in Notion (the catalog is exported from there, so the next sync would bring it back), the CSV column name "Teaching fit", the history files `catalog/shortlist.md` and `results/`, and whether to rename the `instructor/` folder.
 - [ ] Decide whether the tester's first name should stay in `results/` (about 50 places), or use "the tester".
 - [ ] Confirm the copyright line in `README.md`, then delete the sentence asking to confirm it.
 - [ ] `instructor/CHANGELOG.md` mentions `guard.sh.orig` and `guard.sh.v2`, which aren't in the repo. Remove those mentions.

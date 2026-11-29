@@ -2,6 +2,12 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (source-of-truth wording, catalog wording, CLAUDE.md split)
+
+- Source-of-truth rule in `MAINTAINER-NOTES.md` and `instructor/README.md`: the guide wins unless the owner says otherwise. "Or the guide is unequivocally wrong" is gone. If the guide looks wrong, flag it to the owner instead of changing the kit around it.
+- `CLAUDE.md`: the long migration rule is now two rules. Rule 9 is how to write a migration; rule 10 is how to apply it. Same content. Eleven rules.
+- `catalog/catalog.md` and `catalog/catalog.csv`: audience wording replaced with "the kit" and "you", and the `CLAUDE.md` row now says eleven rules. Same rows, columns and statuses. `catalog/shortlist.md` and `results/` are history and unchanged. Notion still has the old wording.
+
 ## 2026-11-29 (guide rules restored)
 
 - `CLAUDE.md` again includes the setup guide's Issue tracking, `Closes #<issue>`, `comment on`, naming, show-the-schema, ask-before-npm, and `supabase gen types typescript --remote` after each migration. Ten rules.
