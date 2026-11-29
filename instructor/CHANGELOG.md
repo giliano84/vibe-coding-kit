@@ -1,5 +1,16 @@
 # Kit changelog
 
+Moved here from `kit/CHANGELOG.md`. Students do not get a changelog in the copied kit.
+
+## 2026-11-29 (harden, trim, cheat sheet)
+
+- Guard fails closed on empty or malformed input, is invoked with `bash`, and the PreToolUse hook sets `"onFailure": "block"`. Push blocks cover `+main`, quoted `main`, `--all`, `--mirror`, `gh api …/merge`, and any `git push` while `HEAD` is `main` or `master`. Env checks cover `vercel pull`, preview and production pulls, other destinations, nested `.env` paths, globs, and the extra readers (`diff`, `paste`, `tar`, `ln`, `git show`, `gh gist`). Also blocks absolute-path `rm`, `npx supabase@* db reset`, `supabase --debug db reset`, `psql … DROP`, `vercel --prod`, `vercel env rm`, and `bash <(curl …)`.
+- Settings: exact `main` / `master` deny names so `main-menu` is allowed; `gh api` asks, and obvious non-GET methods are denied; read denies are unanchored (any depth) and include `.vercel/**`; `Edit` denies cover `.claude/**` and `.githooks/**`. Narrow write allow list: `git add`, `git commit`, `git push origin HEAD`, `git switch -c`, `npm run`, `gh pr create`.
+- Removed `code-reviewer`, `test-runner`, and `format.sh`. Lint, typecheck, and tests are a `CLAUDE.md` rule and part of `/review-stack`. Kept the RLS auditor, `notify.sh`, and the status line. `/review-stack` also smoke-tests in the browser. `/db-migrate` is documented for the database session and checks the linked project is dev.
+- `CLAUDE.md` is about eight rules and ships `docs/app-spec.md` so `@docs/app-spec.md` resolves. Student cheat sheet is `CHEATSHEET.md` at the teaching-repo root (six Session 1 steps, Fable at high effort for planning).
+- `kit/.github/workflows/ci.yml` runs install, lint, typecheck, test, build, and a pinned gitleaks scan on pull requests. Setup requires branch protection on public `main` and the `ci` check. Supabase CLI is pinned to v3.
+- Mock suite moved to `instructor/run-mocks.sh`: 183 pass, 0 fail.
+
 ## 2026-11-29 (guard env-file follow-up)
 
 - `guard.sh`: `vercel env pull` is allowed only with no filename, `.env.local`, or `.env.development.local` (and `--yes` / `-y` / `--environment=development`). Other destinations (`.env`, `.env.production`, `.env.production.local`) and `--environment=production` stay blocked. Reads of multi-dot real env files (`.env.development.local`, `.env.production.local`) are blocked. `.env.example` and `cp .env.example .env.local` stay allowed. Mock suite: 104 pass, 0 fail.

@@ -1,159 +1,74 @@
 # Claude Code starter kit
 
-Project-scoped add-ons for a Next.js + Supabase + Vercel + GitHub teaching stack. Copy this folder into a repo; do not install anything with `-g` or `--global`.
+Project-scoped files for a Next.js + Supabase + Vercel + GitHub app. Copy this folder into the project. Do not install anything with `-g` or `--global`.
 
-Requires Claude Code **2.1.330 or later** for native `/ship` (this box was tested on **2.1.332**).
+Session 1 is the six steps in `CHEATSHEET.md` at the root of the teaching repo. This page is the one-time setup. After you copy the kit, that cheat sheet stays in the teaching repo.
 
-## What you get by copying the kit
+Requires Claude Code **2.1.330 or later** (this kit was tested on **2.1.332**). The guard's `"onFailure": "block"` needs **2.1.295 or later**.
 
-- `CLAUDE.md` — stack, commands, and rules, matching the Zero to Production setup guide. It starts with `@docs/app-spec.md` (the one-page plan) and overwrites any existing `CLAUDE.md`; copy the kit after scaffolding, and replace the `<name>` placeholder.
-- `.claude/settings.json` — a read-only allow list, and deny rules for pushes to main, `gh pr merge`, `supabase db reset`, force-push, recursive `rm` and reading real `.env` files (`.env.example` stays readable). Plus hooks and the status line.
-- `.claude/hooks/guard.sh` (v4), `format.sh`, `notify.sh` — best-effort PreToolUse guard, Prettier on edit, desktop/terminal notifications. The guard also blocks pushes to main and any command naming the prod ref, allows `cp .env.example .env.local` and `vercel env pull`, and blocks everything if `jq` is missing.
-- `.claude/prod-ref` — put your **prod** Supabase project ref here so the guard blocks commands that name it.
-- `.githooks/pre-push` — rejects pushes to main. Turn it on with `git config core.hooksPath .githooks`.
-- `.claude/commands/review-stack.md`, `db-migrate.md`
-- `.claude/agents/code-reviewer.md`, `test-runner.md`, `supabase-rls-auditor.md`
-- `.claude/statusline.sh`
+## Setup
 
-There is **no** kit `/ship` command. A file with that name would not load in an interactive session, because Claude Code reserves `/ship`. There is also no kit `/plan-files` command; the files / Supabase / RLS / verification checklist now lives in `CLAUDE.md`.
+Copy the kit **after** the app is scaffolded. `create-next-app` refuses a folder that already holds a `CLAUDE.md`. Copying overwrites an existing `CLAUDE.md`.
 
-## Native commands vs kit commands
+```bash
+cp -r kit/. .
+git config core.hooksPath .githooks
+```
+
+That second command turns on the versioned pre-push hook, which rejects a push to `main` or `master`.
+
+Then:
+
+1. In `CLAUDE.md` and `docs/app-spec.md`, replace the `<name>` placeholder with the project name.
+2. Accept the workspace trust dialog once. Hooks and the allow list stay off until you do.
+3. Install `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). Without it, the guard blocks every command.
+4. Turn on **GitHub branch protection** for `main`. This is the real stop. The guard and the pre-push hook are a speed bump: they catch common mistakes, and a determined command can still get around them. Branch protection is free on a **public** repo. A private repo needs a paid GitHub plan.
+   - Require a pull request before merging.
+   - Require the **`ci`** status check from `.github/workflows/ci.yml` to pass.
+   - Do not allow force pushes.
+5. On each pull request, `ci` installs dependencies, then runs `lint`, `typecheck`, `test`, and `build` when those npm scripts exist (a missing script is skipped). It also runs a gitleaks secret scan. Personal GitHub accounts need no extra license. An organization repo needs a free `GITLEAKS_LICENSE` secret. Never commit a license key.
+6. Install the **Supabase CLI v3** in the project, not globally: `npm install -D supabase@3`. Check with `npx supabase --version`. The line must start with `3.`. Version 3 is the one where `supabase db push --remote` means the linked project.
+7. Put the **prod** Supabase project ref (it is not a secret) on one line in `.claude/prod-ref`. Leave the dev ref out of that file.
+8. Before `/db-migrate` or any `supabase db push`, confirm the linked project is the **dev** one: `npx supabase projects list` and `npx supabase status`. If the linked ref matches `.claude/prod-ref`, stop. `/db-migrate` is for the database session. It writes SQL and does not apply it.
+9. For the planning step, use Claude Fable at high effort, then switch back before the build. In the Claude Code prompt:
+   - `/model fable` selects Fable 5.2, the most capable model. In a Claude apps gateway session the same choice is `/model claude-fable-5-2`.
+   - `/effort high` sets high effort. `/effort xhigh` is the extra-high level. Fable supports `low`, `medium`, `high`, `xhigh`, and `max`, and Fable 5.2 starts at `medium`, so set `high` or `xhigh` for planning.
+   - Both commands save that choice for later sessions. After the plan is approved, run `/model` and pick the usual model so building stays there. Effort is stored per model, so the usual model keeps its own level.
+   - To change only this session, run `/model` with no argument and press `s` on the Fable row. Left and right arrows in that picker change effort. Session-only effort needs Claude Code 2.1.257 or later.
+10. Do not run Claude Code's `/statusline` command. That writes a script under `~/.claude/`. This kit already has a status line.
+
+Session 1 does not add an MCP server. Supabase MCP is optional, in a later session, read-only, and pinned to the dev project. Vercel MCP is not in the course.
+
+## What you get
+
+- `CLAUDE.md` — about eight rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
+- `docs/app-spec.md` — a short plan template. Replace `<name>`.
+- `.github/workflows/ci.yml` — the pull-request check branch protection should require.
+- `.claude/settings.json` — allows routine git, `npm run`, and `gh pr create`. Asks before `gh api`. Denies pushes to `main` by exact name (`main-menu` is not denied), force-push, `gh pr merge`, recursive `rm`, and `supabase db reset`. Read denies for real env files and `.vercel/**` match at any depth. `Edit` and `Write` denies cover `.claude/**` and `.githooks/**`. Claude Code applies `Edit` rules to writes; the `Write` rules are there so the deny is visible in the file.
+- `.claude/hooks/guard.sh` — a PreToolUse speed bump, invoked with `bash`, with `"onFailure": "block"`. It is not a lock.
+- `.claude/hooks/notify.sh` — desktop or terminal ping when Claude finishes or is waiting.
+- `.claude/prod-ref` — the prod project ref, one line.
+- `.githooks/pre-push` — rejects a push to `main` or `master` after `core.hooksPath` is set.
+- `.claude/commands/review-stack.md` — checks plus a browser smoke test.
+- `.claude/commands/db-migrate.md` — database session only.
+- `.claude/agents/supabase-rls-auditor.md` — read-only RLS check. Ask for it when the schema changes.
+- `.claude/statusline.sh` — model, folder, branch, context, and session cost.
+
+There is no kit `/ship`, `/plan`, or `/review` command. Those names belong to Claude Code. Use native `/plan` (or Shift+Tab) and native `/ship` if you want them. `/ship` needs Claude Code 2.1.330 or later.
+
+## Commands
 
 | You want | Use |
 |---|---|
-| Plan mode (no edits until you approve) | Native `/plan` (also Shift+Tab). Needs Claude Code’s built-in plan mode. |
-| Default code review | Native `/code-review` (alias `/review`). Optional flags: `--fix`, `--comment`, effort levels, `ultra` for a cloud review. Also useful: native `/security-review` and `/simplify`. |
-| Extra read-only pass for secrets, RLS, and the Vercel build | Kit `/review-stack` |
-| Commit, open a GitHub PR, review, and watch CI | Native `/ship` (beta, Claude Code **2.1.330+**). Companion: `/steward` to watch without the first review. Never force-push. After the PR opens, check the Vercel preview. |
-| Write a Supabase migration with RLS and `comment on` descriptions, and not apply it (applies to dev with `supabase db push --remote` after you approve) | Kit `/db-migrate` |
+| Plan from a diagram or brainstorm, then approve it | `/model fable`, then `/effort high` or `/effort xhigh`. Switch back with `/model` before the build. |
+| Extra pass: checks, secrets, RLS, browser | `/review-stack` |
+| Database session: write a migration, do not apply it | `/db-migrate`, after the linked project is confirmed as dev |
+| Open a PR | `gh pr create`, or native `/ship`. Then look at the Vercel preview. Merge only when `ci` is green. |
 
-Do not add a project command named `/plan`, `/review`, or `/ship`. Those names clash with built-ins (`/review` is an alias of `/code-review`; `/ship` is reserved).
+## The guard is a speed bump
 
-The kit’s `code-reviewer` subagent is an optional Must/Should/Nice teaching pass. It is not the default review path.
-
-## Optional skill packs (project-scoped only)
-
-These are **not** part of the default kit. If you install them, review scripts before running them, and never use `-g` or `--global`.
-
-### Superpowers (optional) — the single planning pack
-
-Use this for brainstorming and written plans. Do not install a second planning pack next to it.
-
-Install project-scoped:
-
-```bash
-claude plugin marketplace add anthropics/claude-plugins-official --scope project
-claude plugin install superpowers@claude-plugins-official --scope project
-```
-
-Teach only these two skills first:
-
-- `/superpowers:brainstorming` — clarify the idea and write a design doc
-- `/superpowers:writing-plans` — write a step-by-step plan to disk
-
-Leave the rest of the plugin (TDD, worktrees, review, and so on) until students are comfortable with those two.
-
-**Where files land:** the project only records enablement in `.claude/settings.json`. The plugin itself is downloaded to `~/.claude/plugins/` (usually `~/.claude/plugins/cache/`). That is true even with `--scope project`.
-
-Accounts signed into claude.ai may already have `superpowers@synced`. If a project install of the same name is present, it takes precedence. Do not delete the synced copy unless you installed it yourself.
-
-Cleanup:
-
-```bash
-claude plugin uninstall superpowers@claude-plugins-official --scope project
-# If this project added the marketplace and nothing else needs it:
-claude plugin marketplace remove claude-plugins-official
-# Optional: remove the cached plugin copy if no other project uses it
-rm -rf ~/.claude/plugins/cache/claude-plugins-official/superpowers
-```
-
-Also add `docs/superpowers/` and `.superpowers/` to `.gitignore` if you do not want those artifacts committed (or commit the docs and ignore `.superpowers/`).
-
-### UI UX Pro Max (optional)
-
-Install the **main skill only**. The CLI has no single-skill flag, so init, then delete the extras. `design` and `slides` shadow native `/design` and `/slides`.
-
-```bash
-npx -y ui-ux-pro-max-cli init --ai claude
-rm -rf .claude/skills/banner-design \
-       .claude/skills/brand \
-       .claude/skills/design \
-       .claude/skills/design-system \
-       .claude/skills/slides \
-       .claude/skills/ui-styling
-```
-
-Leave `.claude/skills/ui-ux-pro-max`. Do not run `uipro init --ai claude --global` or `npm install -g ui-ux-pro-max-cli`.
-
-### code-review-and-quality (optional)
-
-Not the default review path. Prefer native `/code-review`. To try the pack:
-
-```bash
-npx skills add addyosmani/agent-skills --skill code-review-and-quality -a claude-code -y
-```
-
-Skip that repo’s `/plugin install` route (it writes to the user cache).
-
-### Graphify (optional, advanced)
-
-A local AST knowledge graph you can query. It is **not** part of the default kit, and Claude Code 2.1.332 has no built-in equivalent (`/init`, auto-memory, Explore, and LSP are different). Use it when a student repo is large enough that a graph helps; a tiny starter app does not need it.
-
-Install only in the project (no `-g`, no user-level config):
-
-```bash
-python3 -m venv .venv
-.venv/bin/pip install 'graphifyy[sql]'   # [sql] indexes supabase/migrations
-.venv/bin/graphify install --project
-```
-
-`graphify install --project` writes bare `graphify` into hook commands and `CLAUDE.md`. That fails unless the venv is on `PATH`. Patch both so they call the project binary:
-
-1. In `.claude/settings.json`, change every Graphify hook command from `graphify hook-guard …` to `"$CLAUDE_PROJECT_DIR"/.venv/bin/graphify hook-guard …` (keep the existing `timeout` of 10). Leave the kit’s `guard.sh` / `format.sh` / `notify.sh` hooks in place.
-2. In the Graphify section of `CLAUDE.md`, change `graphify query`, `path`, `explain`, `section`, and `update` to `.venv/bin/graphify …`.
-3. Add a root `.graphifyignore` so skill packs and tool output are not indexed. gitignore alone is not enough, because tracked files under `.claude/skills/` still get scanned:
-
-```
-# Keep the graph about the student app, not tooling or generated output.
-.claude/skills/
-.claude/agents/
-.claude/hooks/
-.claude/commands/
-.venv/
-node_modules/
-.next/
-.vercel/
-graphify-out/
-docs/superpowers/
-.superpowers/
-.playwright-mcp/
-test-results/
-playwright-report/
-```
-
-4. Rebuild (AST-only, no API key). Use `--force` after adding ignore rules, because the graph will shrink:
-
-```bash
-.venv/bin/graphify update . --force
-```
-
-Re-running `graphify install --project` restores the bare `graphify` commands; re-apply steps 1–2. Add `.venv/` to `.gitignore`. Committing `graphify-out/` is optional; a later update rewrites `graph.json` in full.
-
-## Visual tools (not in the kit)
-
-- **Claude Whiteboards** (mention only): a shared board on claude.ai or Claude Desktop (paid plans, beta). Sketch architecture, a user flow, or a retro with Claude, then switch to Claude Code to build. It is not available in the Claude Code terminal. Board export is PNG (or ask Claude to turn the board into a doc or deck).
-- **Excalidraw:** skipped. The official MCP does not render a diagram in the Claude Code terminal. For a diagram in the repo, write Mermaid in markdown.
+It blocks a list of common dangerous commands (pushing `main`, force-push, reading `.env` files, `supabase db reset`, `vercel --prod`, piping a download into a shell). It misses disguised commands. GitHub branch protection is what actually stops a push to `main`. If Claude says blocked or denied, stop and ask. Do not look for a way around it.
 
 ## Platform notes
 
-The hooks and status line are bash scripts that need `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). They haven't been tested on Windows or in Claude Code Desktop yet. The status line is a terminal feature, and `notify.sh` uses `osascript` (macOS) or `notify-send` (Linux), falling back to the terminal bell.
-
-## Hook mocks
-
-From this kit directory:
-
-```bash
-bash .claude/hooks/run-mocks.sh
-```
-
-The guard is best-effort, not a security boundary. A script file that reads `.env` internally is not caught; the explicit Read denies for real env files in `.claude/settings.json` (`.env`, `.env.local`, `.env.*.local`, `.env.production*`, `.env.development`) and `CLAUDE.md` still apply. `.env.example` stays readable.
+The hooks and the status line are bash scripts and need `jq`. They have not been tested on Windows or in Claude Code Desktop. The status line is a terminal feature. `notify.sh` uses `osascript` (macOS) or `notify-send` (Linux), and falls back to the terminal bell.

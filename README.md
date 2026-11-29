@@ -4,13 +4,17 @@ A project-scoped starter kit, catalog, and test record for teaching vibe coding 
 
 This repository is a public snapshot of the teaching kit used in class. Everything in the default kit lives in the student repo, so cleanup is deleting files. Nothing is installed user-level or global.
 
-The kit was tested with Claude Code **2.1.332** (native `/ship` needs **2.1.330 or later**).
+Session 1 is six steps: [CHEATSHEET.md](CHEATSHEET.md). Students are not writing the code. They hand Claude a diagram or a brainstorm, approve the plan, let Claude build and try it, then merge when the GitHub check is green.
+
+The kit was tested with Claude Code **2.1.332** (native `/ship` needs **2.1.330 or later**. The guard's fail-closed `"onFailure": "block"` needs **2.1.295 or later**).
 
 ## What's in this repo
 
 | Path | What it is |
 | --- | --- |
-| [`kit/`](kit/) | The starter kit you copy into a project (`CLAUDE.md`, `.claude/` settings, hooks, commands, agents). See [`kit/README.md`](kit/README.md) and [`kit/CHANGELOG.md`](kit/CHANGELOG.md). |
+| [CHEATSHEET.md](CHEATSHEET.md) | Session 1, six steps, one page. |
+| [`kit/`](kit/) | The starter kit you copy into a project. Setup is in [`kit/README.md`](kit/README.md). |
+| [`instructor/`](instructor/) | Mock suite, kit changelog, and optional packs. Not copied into a student project. |
 | [`catalog/catalog.md`](catalog/catalog.md) | Export of the Claude Code catalog, grouped by status. A spreadsheet version is in [`catalog/catalog.csv`](catalog/catalog.csv). |
 | [`catalog/shortlist.md`](catalog/shortlist.md) | Historical Nov 27, 2026 shortlist that started the tests. Later rounds changed some recommendations — use the kit and catalog as the current source of truth. |
 | [`results/`](results/) | Cleaned write-ups of the hands-on tests (Rounds 1–5). |
@@ -19,69 +23,53 @@ Third-party skills, plugins, and MCP servers are credited by link. This repo doe
 
 ## Quick start
 
-Copy the kit into a throwaway repo or a new project **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. This overwrites any existing `CLAUDE.md`; the kit's version already carries the setup guide's rules (app spec import, Issues, naming, migrations, never touch prod).
+Read [CHEATSHEET.md](CHEATSHEET.md) first. Copy the kit into a project **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. This overwrites any existing `CLAUDE.md`. Full setup is in [`kit/README.md`](kit/README.md). The short version:
 
 ```bash
 cp -r kit/. .
-git config core.hooksPath .githooks   # turns on the versioned pre-push hook (blocks pushes to main)
+git config core.hooksPath .githooks
 ```
 
-Before students use it:
+1. Replace `<name>` in `CLAUDE.md` and `docs/app-spec.md`.
+2. Accept the workspace trust dialog once.
+3. Install `jq`. Without it, the guard blocks every command.
+4. Turn on **GitHub branch protection** for `main` and require the **`ci`** check from `kit/.github/workflows/ci.yml`. Keep the repo **public** so branch protection is free (a private repo needs a paid plan). The guard and the pre-push hook are a speed bump, not a lock.
+5. Install the Supabase CLI **v3** in the project: `npm install -D supabase@3`. `npx supabase --version` must start with `3.`.
+6. Put the prod Supabase ref in `.claude/prod-ref`. Before `/db-migrate` or `supabase db push`, run `npx supabase projects list` and `npx supabase status` and confirm the linked project is the **dev** one.
+7. For planning, students use `/model fable` and then `/effort high` (or `/effort xhigh`). They switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
 
-1. Open `CLAUDE.md` and replace the `<name>` placeholder with the project name.
-2. Accept the workspace trust dialog once. Hooks, the statusline, and `permissions.allow` stay inactive until then.
-3. Make sure `jq` is installed (`brew install jq`, `winget install jqlang.jq` or `apt-get install jq`). Hook scripts need it. Without it, `guard.sh` blocks every command until it's installed (it fails closed).
-4. Put your **prod** Supabase project ref (not secret) in `.claude/prod-ref`. `guard.sh` then blocks any command that names it.
-5. Do **not** run Claude Code's `/statusline` command — that writes a script under `~/.claude/`. The kit already ships `kit/.claude/statusline.sh`.
-6. Add MCP servers with `claude mcp add --scope project` (the default scope is `local`, which writes to `~/.claude.json`). There is no `.mcp.json` in the kit itself; students add entries for their own projects. See the default kit list below.
+Session 1 adds no MCP server. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not in the course.
 
-Then try the hook mocks from the copied kit:
+Instructors check the guard from this repo, not from a student project:
 
 ```bash
-bash .claude/hooks/run-mocks.sh
+bash instructor/run-mocks.sh
 ```
-
-The PreToolUse guard is best-effort, not a security boundary. A script that reads `.env` internally is not caught; the explicit Read denies for real env files in `kit/.claude/settings.json` (`.env`, `.env.local`, `.env.*.local`, `.env.production*`, `.env.development`) and `CLAUDE.md` still apply. `.env.example` stays readable.
 
 ## Recommended default kit
 
-Ship this to students (copy the kit, then add MCP entries with `--scope project`). Native `/code-review` and `/ship` are the default review and ship path.
+Ship this to students. Session 1 does not add an MCP server. Native `/code-review` remains available. The student path is the cheat sheet, not a pile of commands.
 
-1. `CLAUDE.md` (warn that it overwrites; replace `<name>`).
-2. `.claude/settings.json` permissions and hooks. The allow list is read-only commands only; pushes to main, `gh pr merge`, `supabase db reset`, force-push and recursive `rm` are denied. Add more allow rules yourself once you're comfortable.
-3. `.claude/hooks/guard.sh` (v4) plus `format.sh` and `notify.sh`, `.claude/prod-ref`, and the `.githooks/pre-push` hook.
-4. The RLS auditor, plus the other two subagents (`code-reviewer` is an extra teaching pass, not the default review path).
-5. Kit `/review-stack` and `/db-migrate`. Planning rules (files, Supabase/RLS, how to verify) live in `CLAUDE.md`. Do not add project commands named `/plan`, `/review`, or `/ship`.
-6. Statusline and notifications.
-7. Context7 MCP (no login): `claude mcp add --scope project context7 -- npx -y @upstash/context7-mcp`
-8. Prettier as a project devDependency, plus the PostToolUse hook already in the kit.
-9. `gh` as the GitHub default; optional read-only GitHub MCP with the literal `Bearer ${GITHUB_PAT}` in `.mcp.json` and the PAT only in the shell, never in a file.
-10. Supabase MCP (optional, later): `https://mcp.supabase.com/mcp?read_only=true&project_ref=DEV_REF&features=database,docs`. Pin the **dev** project ref **before** the first login; never connect it to prod. The Supabase CLI stays the only write path (migrations, `db push --remote`, type generation, the prod migration Action). Even read-only, `execute_sql` can read every row, which is fine on dev with test users.
-11. Vercel MCP at `https://mcp.vercel.com`, with a **read-tool allowlist** (write tools denied). During OAuth, consent the actual class project (or all projects).
-12. Playwright MCP: `--isolated --headless`, project scope; gitignore `.playwright-mcp/`.
+1. `CLAUDE.md` (it overwrites; replace `<name>`) and `docs/app-spec.md`.
+2. `.claude/settings.json`. Routine writes are allowed (`git add`, `git commit`, `git push origin HEAD` on a non-main branch, `git switch -c`, `npm run`, `gh pr create`). `gh api` asks. Pushes to `main` are denied by exact name, so `main-menu` is allowed. `Edit` rules block changes to `.claude/**` and `.githooks/**`.
+3. `.claude/hooks/guard.sh` (speed bump, fail closed) and `notify.sh`, `.claude/prod-ref`, and `.githooks/pre-push` (on after `git config core.hooksPath .githooks`).
+4. The RLS auditor only. `code-reviewer` and `test-runner` are gone. Lint, typecheck, and tests are a `CLAUDE.md` rule, part of `/review-stack`, and the `ci` check.
+5. `/review-stack` (checks and a browser smoke test) and `/db-migrate` (database session only). Do not add project commands named `/plan`, `/review`, or `/ship`.
+6. Status line and notifications.
+7. `.github/workflows/ci.yml`. Branch protection on public `main` must require the `ci` check.
+8. Supabase CLI v3 as a project devDependency (`npm install -D supabase@3`).
 
-Install details and optional packs are in [`kit/README.md`](kit/README.md).
+Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, is a later session: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not in the course. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), or `npx playwright`. Do not add an MCP server for it.
 
 ## Optional add-ons
 
-Not part of the default kit. If you install them, stay project-scoped (no `-g` or `--global`), and review scripts once.
+Not Session 1. Install steps are in [`instructor/optional-packs.md`](instructor/optional-packs.md).
 
-- **[Superpowers](https://github.com/obra/superpowers)** — the single planning pack (official marketplace, v7.0.2 in testing). Project scope:
-
-  ```bash
-  claude plugin marketplace add anthropics/claude-plugins-official --scope project
-  claude plugin install superpowers@claude-plugins-official --scope project
-  ```
-
-  Teach only `/superpowers:brainstorming` and `/superpowers:writing-plans` first. Skills are namespaced (they do not shadow built-ins). Plugin files still land in `~/.claude/plugins/`. Accounts synced from [claude.ai](https://claude.ai) may already have it.
-
-- **Claude Whiteboards** — mention in class, not in the kit. Native beta since Nov 10, 2026 on [claude.ai](https://claude.ai) / Desktop / Mobile; not available in Claude Code 2.1.332.
-
-- **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** (core skill only). `npx -y ui-ux-pro-max-cli init --ai claude`, then delete `banner-design`, `brand`, `design`, `design-system`, `slides`, and `ui-styling`. The CLI has no single-skill flag. Those extras shadow native `/design` and `/slides`. Leave `.claude/skills/ui-ux-pro-max`.
-
-- **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`**. Native `/code-review` is the default review path. The pack is optional: `npx skills add addyosmani/agent-skills --skill code-review-and-quality -a claude-code -y`.
-
-- **[Graphify](https://github.com/Graphify-Labs/graphify)** (advanced). Only for repos big enough to query; not in the default kit. Install `graphifyy[sql]` in the project's `.venv`, patch hooks to `"$CLAUDE_PROJECT_DIR"/.venv/bin/graphify` and `CLAUDE.md` to `.venv/bin/graphify`, and add a `.graphifyignore`. Re-running `graphify install --project` reverts the path fix. Setup steps are in [`kit/README.md`](kit/README.md).
+- **[Superpowers](https://github.com/obra/superpowers)** — the single optional planning pack. Teach `/superpowers:brainstorming` and `/superpowers:writing-plans` first.
+- **Claude Whiteboards** — mention in class, not in the kit. Not available in the Claude Code terminal.
+- **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** — core skill only.
+- **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`** — optional. Native `/code-review` is the review path.
+- **[Graphify](https://github.com/Graphify-Labs/graphify)** — advanced, only for a repo big enough to query.
 
 ## Native commands to know (Claude Code 2.1.332)
 
@@ -94,7 +82,7 @@ Not part of the default kit. If you install them, stay project-scoped (no `-g` o
 
 ## Test results (summary)
 
-Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, America/New_York. All installs were project-scoped. Live `claude -p` runs used Haiku unless noted. Full write-ups are in [`results/`](results/).
+Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, America/New_York. All installs were project-scoped. Live `claude -p` runs used Haiku unless noted. Full write-ups are in [`results/`](results/). The table below is that record. The kit on disk has since dropped `format.sh`, `code-reviewer`, and `test-runner`. The guard mocks now live at `instructor/run-mocks.sh`.
 
 - **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (v3 then, 71/71 mocks; now v4, 96/96), slash commands, statusline, and notifications. Nothing leaked to `~`.
 - **Round 2 — passed.** Supabase, Context7, Vercel, subagents, Prettier, and `gh` / optional GitHub MCP, including live MCP queries after auth and re-consent.
@@ -157,9 +145,9 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 ## Catalog
 
-The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was taken on Saturday, Nov 28, 2026 (America/New_York): **13 Adopted**, **5 Optional**, **11 To evaluate**, **10 Rejected** (39 rows). No benchmark scores were recorded.
+The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **11 Adopted**, **6 Optional**, **11 To evaluate**, **11 Rejected** (39 rows). No benchmark scores were recorded.
 
-Core kit items are Adopted. Optional: Superpowers (the planning pack), Claude Whiteboards (mention in class, not in the kit), UI UX Pro Max, agent-skills, and Graphify. planning-with-files, Excalidraw MCP, and Codex cross-review are Rejected for the kit; taste-skill remains a kit-default skip.
+Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, later session) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify. Vercel MCP is Rejected for this course. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
 
 ## Further reading (from an X post, not part of the tested kit)
 
