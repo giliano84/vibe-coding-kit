@@ -2,8 +2,10 @@
 # PreToolUse guard for Bash. Exit 2 = block, stderr goes back to Claude.
 # Best-effort regex (obfuscated commands can still slip by). Not a security boundary.
 INPUT=$(cat)
-CMD=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 block() { echo "Blocked by .claude/hooks/guard.sh: $1" >&2; exit 2; }
+# Fail closed: without jq this script can't read the command, so block everything until jq is installed.
+command -v jq >/dev/null 2>&1 || block "jq is not installed, so the guard can't check commands. Install it (macOS: brew install jq; Windows: winget install jqlang.jq; Linux: apt-get install jq), then retry."
+CMD=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
 
 # git global options that may appear before a subcommand (e.g. git -C dir push)
 GIT_PRE='git([[:space:]]+(-[CSc][[:space:]]+[^[:space:];&|]+|--[^[:space:];&|]+|-[^[:space:];&|-][^[:space:];&|]*))*[[:space:]]+'
@@ -14,11 +16,26 @@ echo "$CMD" | grep -Eq '(^|[;&|[:space:]])rm[[:space:]]+((-[^rR[:space:];&|]+|--
 # Force push, including git -C <dir> push --force / push -f
 echo "$CMD" | grep -Eq "${GIT_PRE}push[^;&|]*(--force|[[:space:]]-f([[:space:]]|$))" && block "force push"
 
+# Push to main or master (work on a branch and open a PR). Covers `git push origin main`,
+# `git push origin HEAD:main`, `git push origin feature:main` and `git -C dir push origin main`.
+echo "$CMD" | grep -Eq "${GIT_PRE}push[^;&|]*[[:space:]]([^[:space:];&|]*:)?(refs/heads/)?(main|master)([[:space:];&|]|$)" && block "push to main (work on a branch and open a PR)"
+
+# Commands naming the prod Supabase project. Put the prod project ref (not secret) on one line in .claude/prod-ref.
+PROD_REF_FILE="${CLAUDE_PROJECT_DIR:-.}/.claude/prod-ref"
+if [ -f "$PROD_REF_FILE" ]; then
+  PROD_REF=$(grep -Ev '^[[:space:]]*(#|$)' "$PROD_REF_FILE" | head -n1 | tr -d '[:space:]')
+  if [ -n "$PROD_REF" ] && echo "$CMD" | grep -Fq "$PROD_REF"; then
+    block "command names the prod Supabase project (prod changes only go through the merge Action)"
+  fi
+fi
+
 # Destructive reset/clean, including git -C <dir> reset --hard
 echo "$CMD" | grep -Eq "${GIT_PRE}(reset[[:space:]]+--hard|clean[[:space:]]+-[a-zA-Z]*f)" && block "destructive git reset/clean"
 
 # .env access. Strip the safe template names first so `cat .env .env.example` is still caught.
 ENV_CMD=$(echo "$CMD" | sed -E 's/\.env\.(example|sample|template)([^a-zA-Z0-9_]|$)/__SAFE_ENV__\2/g')
+# Writing secrets into .env.local without showing them is fine: copying a template to it, or vercel env pull.
+ENV_CMD=$(echo "$ENV_CMD" | sed -E 's/(^|[;&|[:space:]])cp[[:space:]]+(-n[[:space:]]+)?(\.\/)?__SAFE_ENV__[[:space:]]+(\.\/)?\.env\.local([[:space:];&|]|$)/\1__SAFE_COPY__\5/g; s/(^|[;&|[:space:]])((npx|bunx)[[:space:]]+)?vercel[[:space:]]+env[[:space:]]+pull([[:space:]]+(--[a-z-]+(=[^[:space:];&|]+)?|--yes|-y))*([[:space:]]+(\.\/)?\.env\.(local|development\.local))?([[:space:];&|]|$)/\1__SAFE_PULL__ /g')
 # A reference to a real .env file: .env or .env.<something>, not process.env / os.environ / dotenv
 ENV_REF='(^|[^a-zA-Z0-9_])\.env(\.[a-zA-Z0-9_]+)?([^a-zA-Z0-9_.]|$)'
 if echo "$ENV_CMD" | grep -Eq "$ENV_REF"; then

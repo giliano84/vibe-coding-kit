@@ -19,19 +19,21 @@ Third-party skills, plugins, and MCP servers are credited by link. This repo doe
 
 ## Quick start
 
-Copy the kit into a throwaway repo or a new student project. This overwrites any existing `CLAUDE.md`.
+Copy the kit into a throwaway repo or a new project **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. This overwrites any existing `CLAUDE.md`; the kit's version already carries the setup guide's rules (app spec import, Issues, naming, migrations, never touch prod).
 
 ```bash
 cp -r kit/. .
+git config core.hooksPath .githooks   # turns on the versioned pre-push hook (blocks pushes to main)
 ```
 
 Before students use it:
 
 1. Open `CLAUDE.md` and replace the `<name>` placeholder with the project name.
 2. Accept the workspace trust dialog once. Hooks, the statusline, and `permissions.allow` stay inactive until then.
-3. Make sure `jq` is installed (`apt-get install jq` or `brew install jq`). Hook scripts need it.
-4. Do **not** run Claude Code's `/statusline` command — that writes a script under `~/.claude/`. The kit already ships `kit/.claude/statusline.sh`.
-5. Add MCP servers with `claude mcp add --scope project` (the default scope is `local`, which writes to `~/.claude.json`). There is no `.mcp.json` in the kit itself; students add entries for their own projects. See the default kit list below.
+3. Make sure `jq` is installed (`brew install jq`, `winget install jqlang.jq` or `apt-get install jq`). Hook scripts need it. Without it, `guard.sh` blocks every command until it's installed (it fails closed).
+4. Put your **prod** Supabase project ref (not secret) in `.claude/prod-ref`. `guard.sh` then blocks any command that names it.
+5. Do **not** run Claude Code's `/statusline` command — that writes a script under `~/.claude/`. The kit already ships `kit/.claude/statusline.sh`.
+6. Add MCP servers with `claude mcp add --scope project` (the default scope is `local`, which writes to `~/.claude.json`). There is no `.mcp.json` in the kit itself; students add entries for their own projects. See the default kit list below.
 
 Then try the hook mocks from the copied kit:
 
@@ -46,15 +48,15 @@ The PreToolUse guard is best-effort, not a security boundary. A script that read
 Ship this to students (copy the kit, then add MCP entries with `--scope project`). Native `/code-review` and `/ship` are the default review and ship path.
 
 1. `CLAUDE.md` (warn that it overwrites; replace `<name>`).
-2. `.claude/settings.json` permissions and hooks (including the `-f` / `-fr` deny entries).
-3. `.claude/hooks/guard.sh` (v3) plus `format.sh` and `notify.sh`.
+2. `.claude/settings.json` permissions and hooks. The allow list is read-only commands only; pushes to main, `gh pr merge`, `supabase db reset`, force-push and recursive `rm` are denied. Add more allow rules yourself once you're comfortable.
+3. `.claude/hooks/guard.sh` (v4) plus `format.sh` and `notify.sh`, `.claude/prod-ref`, and the `.githooks/pre-push` hook.
 4. The RLS auditor, plus the other two subagents (`code-reviewer` is an extra teaching pass, not the default review path).
 5. Kit `/review-stack` and `/db-migrate`. Planning rules (files, Supabase/RLS, how to verify) live in `CLAUDE.md`. Do not add project commands named `/plan`, `/review`, or `/ship`.
 6. Statusline and notifications.
 7. Context7 MCP (no login): `claude mcp add --scope project context7 -- npx -y @upstash/context7-mcp`
 8. Prettier as a project devDependency, plus the PostToolUse hook already in the kit.
 9. `gh` as the GitHub default; optional read-only GitHub MCP with the literal `Bearer ${GITHUB_PAT}` in `.mcp.json` and the PAT only in the shell, never in a file.
-10. Supabase MCP: `https://mcp.supabase.com/mcp?read_only=true&project_ref=THEIR_REF&features=database,docs`. Pin the ref **before** the first login.
+10. Supabase MCP (optional, later): `https://mcp.supabase.com/mcp?read_only=true&project_ref=DEV_REF&features=database,docs`. Pin the **dev** project ref **before** the first login; never connect it to prod. The Supabase CLI stays the only write path (migrations, `db push --remote`, type generation, the prod migration Action). Even read-only, `execute_sql` can read every row, which is fine on dev with test users.
 11. Vercel MCP at `https://mcp.vercel.com`, with a **read-tool allowlist** (write tools denied). During OAuth, consent the actual class project (or all projects).
 12. Playwright MCP: `--isolated --headless`, project scope; gitignore `.playwright-mcp/`.
 
@@ -94,7 +96,7 @@ Not part of the default kit. If you install them, stay project-scoped (no `-g` o
 
 Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, America/New_York. All installs were project-scoped. Live `claude -p` runs used Haiku unless noted. Full write-ups are in [`results/`](results/).
 
-- **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (now v3, 71/71 mocks), slash commands, statusline, and notifications. Nothing leaked to `~`.
+- **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (v3 then, 71/71 mocks; now v4, 96/96), slash commands, statusline, and notifications. Nothing leaked to `~`.
 - **Round 2 — passed.** Supabase, Context7, Vercel, subagents, Prettier, and `gh` / optional GitHub MCP, including live MCP queries after auth and re-consent.
 - **Round 3 — passed.** Playwright and the skill packs passed. Graphify was first partial, then retested **PASS** as an optional advanced extra.
 - **Round 4 — complete, not in the kit.** Codex vs Claude as a separate checker on two planted-bug sets. Students only have Claude; the second-checker step is a second Claude session or native `/code-review`.
@@ -104,7 +106,7 @@ Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, Am
 | --- | --- |
 | `CLAUDE.md` template | PASS |
 | Project permissions | PASS |
-| PreToolUse `guard.sh` (v3, 71/71) | PASS |
+| PreToolUse `guard.sh` (v4, 96/96) | PASS |
 | Slash commands (`/review-stack`, `/db-migrate`) | PASS (later revision: `/plan-files` removed; rules moved into `CLAUDE.md`) |
 | Statusline | PASS |
 | Desktop notifications | PASS |
@@ -136,7 +138,7 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 - **taste-skill** if UI UX Pro Max is already in the kit (pick one). This was a kit-default skip, not a quality failure, and it was not re-tested in Round 3.
 - **Claude plugins / marketplaces** — even a "project" install drops files in `~/.claude/plugins/`. Superpowers is the exception we still recommend, with that caveat.
 - `npx skills add -g` and `uipro init --global` — user-level.
-- A standing **supabase-admin** (write) MCP in the student repo. Use it only briefly to create a project, then log out / remove it and go back to read-only.
+- Any **write-mode Supabase MCP**, even briefly. Create projects in the Supabase dashboard. A write MCP's `apply_migration` changes the database without a migration file in the repo, so the repo and the database drift apart and the next `supabase db push` fails.
 - `--permission-mode bypassPermissions` or `dontAsk` without an allowlist.
 
 ## Setup gotchas (teach these)
@@ -166,9 +168,9 @@ Use the [Harness Engineering](https://x.com/choopyplug1/status/20889733209642152
 - A separate checker — don't let the same agent grade its own work.
 - Approval before irreversible actions — pushes, deploys, and database migrations wait for a human; routine file reads and commits can run freely.
 - Cost caps — set a token and dollar limit per run, and a retry limit, so a loop can't quietly burn money.
-- A constraints file that grows from rejections — keep a CONSTRAINTS file, load it at the start of every run, and add a lesson each time a checker rejects something.
+- A constraints file that grows from rejections — keep the lessons where every run loads them, and add one each time a checker rejects something.
 
-A starter `CONSTRAINTS.md` you can paste into a student or client project:
+In this kit that file is `CLAUDE.md`: Claude Code loads it every session, and a separate file isn't loaded unless you import it. Paste the lines you want into `CLAUDE.md`, or keep them in `CONSTRAINTS.md` and add `@CONSTRAINTS.md` to the top of `CLAUDE.md`:
 
 ```markdown
 # CONSTRAINTS.md - read before every run

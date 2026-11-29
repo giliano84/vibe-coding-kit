@@ -1,0 +1,3 @@
+# Put your PROD Supabase project ref on the line below (it isn't secret).
+# .claude/hooks/guard.sh then blocks any command that names it, so Claude can't touch prod.
+# Lines starting with # are ignored. Leave the dev ref out of this file.
