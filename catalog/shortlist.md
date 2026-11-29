@@ -2,7 +2,7 @@
 
 # Claude Code add-ons for vibe coding: project-scoped shortlist (Nov 27, 2026)
 
-Audience: Sebastian's vibe coding students (Claude Code + GitHub + Supabase + Vercel). Tester: Testicle.
+Audience: Sebastian's vibe coding students (Claude Code + GitHub + Supabase + Vercel). Tester: the test machine.
 **Hard rule: everything lives in the repo. Cleanup = delete files.**
 
 ## How this was verified

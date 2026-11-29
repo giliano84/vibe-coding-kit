@@ -1,7 +1,7 @@
 # Round 1 Claude Code add-on test notes
 
 Date: Friday, Nov 27, 2026, 9:51–10:00 PM America/New_York
-Tester: Testicle, on the shared box (not Sebastian's personal machine)
+Tester: the test machine, on the shared box (not Sebastian's personal machine)
 Claude Code: 2.1.332 already installed at `claude` on PATH (no install needed)
 Fixture: the Round 1 test repo (git repo, branch `addon-test`, minimal Next.js-ish skeleton + kit copy)
 Kit source: `kit/` (left unchanged)

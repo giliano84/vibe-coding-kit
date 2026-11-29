@@ -2,9 +2,10 @@
 
 To-do list for the repo owner before sharing this repo more widely. Delete each line when it's done, and delete this file when the list is empty.
 
+The test machine's nickname has been removed from the working tree (catalog notes, the shortlist, and the `results/` write-ups). Git history still contains it; history was not rewritten.
+
 ## Before sharing
 
-- [ ] Replace the test machine's nickname with "test machine" everywhere. It's in the Notes column of `catalog/catalog.md` and `catalog/catalog.csv` and in the `results/` write-ups (about 57 places). It's not appropriate for a public repo.
 - [ ] Rewrite for the real audience: private individuals building their own apps, not students in a class. "student" appears about 105 times and "class" about 18 times, mostly in `README.md`, `catalog/` and `results/`.
 - [ ] Decide whether the tester's first name should stay in `results/` (about 50 places), or use "the tester".
 - [ ] Confirm the copyright line in `README.md`, then delete the sentence asking to confirm it.
