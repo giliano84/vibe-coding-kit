@@ -2,6 +2,10 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (catalog export from Notion)
+
+- `catalog/catalog.csv` and `catalog/catalog.md`: refreshed from Notion after PR #5. The CLAUDE.md row now includes the PR #3 and PR #5 notes (eleven rules). The guard row is 195/195. The `code-review` row notes that the README warning ships in the kit. The Ruflo skip note again includes small-factory automation. Same rows, columns and statuses.
+
 ## 2026-11-29 (source-of-truth wording, catalog wording, CLAUDE.md split)
 
 - Source-of-truth rule in `MAINTAINER-NOTES.md` and `instructor/README.md`: the guide wins unless the owner says otherwise. "Or the guide is unequivocally wrong" is gone. If the guide looks wrong, flag it to the owner instead of changing the kit around it.
