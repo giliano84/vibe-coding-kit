@@ -33,9 +33,9 @@ git config core.hooksPath .githooks
 1. Replace `<name>` in `CLAUDE.md` and `docs/app-spec.md`.
 2. Accept the workspace trust dialog once.
 3. Install `jq`. Without it, the guard blocks every command.
-4. Turn on **GitHub branch protection** for `main` and require the **`ci`** check from `kit/.github/workflows/ci.yml`. Keep the repo **public** so branch protection is free (a private repo needs a paid plan). The guard and the pre-push hook are a speed bump, not a lock.
-5. Install the Supabase CLI **v3** in the project: `npm install -D supabase@3`. `npx supabase --version` must start with `3.`.
-6. Put the prod Supabase ref in `.claude/prod-ref`. Before `/db-migrate` or `supabase db push`, run `npx supabase projects list` and `npx supabase status` and confirm the linked project is the **dev** one.
+4. Turn on **GitHub branch protection** for `main` and require the **`ci`** and **`db-check`** checks from `kit/.github/workflows/ci.yml`. Keep the repo **public** so branch protection is free (a private repo needs a paid plan). The guard and the pre-push hook are a speed bump, not a lock.
+5. Install the Supabase CLI in the project: `npm install -D supabase@3.4.0`. The workflows pin that version. Do not use `latest`.
+6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, the student sets the secret in their own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
 7. For planning, students use `/model fable` and then `/effort high` (or `/effort xhigh`). They switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
 
 Session 1 adds no MCP server. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not in the course.
@@ -54,10 +54,10 @@ Ship this to students. Session 1 does not add an MCP server. Native `/code-revie
 2. `.claude/settings.json`. Routine writes are allowed (`git add`, `git commit`, `git push origin HEAD` on a non-main branch, `git switch -c`, `npm run`, `gh pr create`). `gh api` asks. Pushes to `main` are denied by exact name, so `main-menu` is allowed. `Edit` rules block changes to `.claude/**` and `.githooks/**`.
 3. `.claude/hooks/guard.sh` (speed bump, fail closed) and `notify.sh`, `.claude/prod-ref`, and `.githooks/pre-push` (on after `git config core.hooksPath .githooks`).
 4. The RLS auditor only. `code-reviewer` and `test-runner` are gone. Lint, typecheck, and tests are a `CLAUDE.md` rule, part of `/review-stack`, and the `ci` check.
-5. `/review-stack` (checks and a browser smoke test) and `/db-migrate` (database session only). Do not add project commands named `/plan`, `/review`, or `/ship`.
+5. `/review-stack` (checks and a browser smoke test). Do not add project commands named `/plan`, `/review`, or `/ship`. There is no migration slash command.
 6. Status line and notifications.
-7. `.github/workflows/ci.yml`. Branch protection on public `main` must require the `ci` check.
-8. Supabase CLI v3 as a project devDependency (`npm install -D supabase@3`).
+7. `.github/workflows/ci.yml` (`ci` and `db-check`) and `.github/workflows/migrate-prod.yml`. Branch protection on public `main` must require `ci` and `db-check`.
+8. Supabase CLI `3.4.0` as a project devDependency (`npm install -D supabase@3.4.0`).
 
 Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, is a later session: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not in the course. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), or `npx playwright`. Do not add an MCP server for it.
 
@@ -88,14 +88,14 @@ Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, Am
 - **Round 2 — passed.** Supabase, Context7, Vercel, subagents, Prettier, and `gh` / optional GitHub MCP, including live MCP queries after auth and re-consent.
 - **Round 3 — passed.** Playwright and the skill packs passed. Graphify was first partial, then retested **PASS** as an optional advanced extra.
 - **Round 4 — complete, not in the kit.** Codex vs Claude as a separate checker on two planted-bug sets. Students only have Claude; the second-checker step is a second Claude session or native `/code-review`.
-- **Round 5 — complete.** Superpowers won the planning head-to-head and is the single optional planning pack; planning-with-files is rejected (overlap). Kit commands are now `/review-stack` and `/db-migrate` only. Claude Whiteboards: mention in class, not in the kit. Excalidraw MCP: rejected (connected but rendered nothing in the terminal; use Mermaid).
+- **Round 5 — complete.** Superpowers won the planning head-to-head and is the single optional planning pack; planning-with-files is rejected (overlap). The kit slash command that remains is `/review-stack`. Claude Whiteboards: mention in class, not in the kit. Excalidraw MCP: rejected (connected but rendered nothing in the terminal; use Mermaid).
 
 | Item | Result |
 | --- | --- |
 | `CLAUDE.md` template | PASS |
 | Project permissions | PASS |
 | PreToolUse `guard.sh` (v4, 96/96) | PASS |
-| Slash commands (`/review-stack`, `/db-migrate`) | PASS (later revision: `/plan-files` removed; rules moved into `CLAUDE.md`) |
+| Slash command (`/review-stack`) | PASS (later revision: `/plan-files` removed; rules moved into `CLAUDE.md`. The migration slash command was removed; prod migrations run from the GitHub Action.) |
 | Statusline | PASS |
 | Desktop notifications | PASS |
 | Supabase MCP (read-only, project-scoped) | PASS |

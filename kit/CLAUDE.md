@@ -7,7 +7,6 @@ Stack: Next.js (App Router, TypeScript), Supabase (Postgres, Auth, RLS), Vercel,
 ## Commands
 - `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - `/review-stack` runs those checks and a browser smoke test. It does not replace native `/code-review`.
-- `/db-migrate` is for the database session. It writes a migration and does not apply it.
 
 ## Rules
 1. When I give you a diagram, image, or brainstorm, turn it into a short plan in `docs/app-spec.md` (or a plan file) and wait for my approval before editing anything else. Do the same before a change that touches more than one area: restate the goal, list the files, list Supabase changes separately, and say how you will check it.
@@ -16,5 +15,5 @@ Stack: Next.js (App Router, TypeScript), Supabase (Postgres, Auth, RLS), Vercel,
 4. Work on a branch and open a PR. Never push to main and never force-push. Do not merge. I merge when the GitHub check is green and I have looked at the Vercel preview.
 5. Secrets stay in `.env.local` (git-ignored) and in Vercel env vars. Never read, print, or commit them. Only `NEXT_PUBLIC_` vars belong in the browser. Never use the service-role key to get around a permission error.
 6. Every new table needs Row Level Security and explicit policies. If a query is denied, fix the policy.
-7. Never run commands against the prod database. Prod gets migrations only from the GitHub Action after I merge. Before any `supabase db push`, check the linked project is the dev one with `supabase projects list` and `supabase status`.
+7. Schema changes are SQL files in `supabase/migrations/`. Apply them to dev with `supabase db push --remote --dry-run`, then `supabase db push --yes --remote`, and only after `supabase projects list` and `supabase status` show the linked project is dev. Keep each release additive: no renames or drops in the same change. Never apply migrations to prod yourself, and never set, read, or print `SUPABASE_PROD_DB_URL`. Prod gets migrations only from the migrate-prod GitHub Action after I merge.
 8. Explain what you did in plain language. I am learning.

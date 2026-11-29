@@ -24,12 +24,18 @@ Then:
 3. Install `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). Without it, the guard blocks every command.
 4. Turn on **GitHub branch protection** for `main`. This is the real stop. The guard and the pre-push hook are a speed bump: they catch common mistakes, and a determined command can still get around them. Branch protection is free on a **public** repo. A private repo needs a paid GitHub plan.
    - Require a pull request before merging.
-   - Require the **`ci`** status check from `.github/workflows/ci.yml` to pass.
+   - Require the **`ci`** and **`db-check`** status checks from `.github/workflows/ci.yml`. `db-check` stays green when the project has no `supabase/` folder yet.
    - Do not allow force pushes.
 5. On each pull request, `ci` installs dependencies, then runs `lint`, `typecheck`, `test`, and `build` when those npm scripts exist (a missing script is skipped). It also runs a gitleaks secret scan. Personal GitHub accounts need no extra license. An organization repo needs a free `GITLEAKS_LICENSE` secret. Never commit a license key.
-6. Install the **Supabase CLI v3** in the project, not globally: `npm install -D supabase@3`. Check with `npx supabase --version`. The line must start with `3.`. Version 3 is the one where `supabase db push --remote` means the linked project.
+6. Install the **Supabase CLI** in the project, not globally: `npm install -D supabase@3.4.0`. The workflows pin that same version. Keep the pin on the version you tested; do not use `latest`. Check with `npx supabase --version`.
 7. Put the **prod** Supabase project ref (it is not a secret) on one line in `.claude/prod-ref`. Leave the dev ref out of that file.
-8. Before `/db-migrate` or any `supabase db push`, confirm the linked project is the **dev** one: `npx supabase projects list` and `npx supabase status`. If the linked ref matches `.claude/prod-ref`, stop. `/db-migrate` is for the database session. It writes SQL and does not apply it.
+8. Schema changes are files in `supabase/migrations/`. Dev gets them with `npx supabase db push --remote --dry-run`, then `npx supabase db push --yes --remote`, after `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod gets them only from `.github/workflows/migrate-prod.yml` after a merge. Before you merge that workflow, set the prod database URL yourself in your own terminal. Merging the workflow file starts a run, so the secret has to exist first:
+
+   ```bash
+   gh secret set SUPABASE_PROD_DB_URL
+   ```
+
+   GitHub prompts for the value. Paste the prod project's Session pooler string, port 5432, because GitHub runners have no IPv6. Claude must never run this command and must never see the value.
 9. For the planning step, use Claude Fable at high effort, then switch back before the build. In the Claude Code prompt:
    - `/model fable` selects Fable 5.2, the most capable model. In a Claude apps gateway session the same choice is `/model claude-fable-5-2`.
    - `/effort high` sets high effort. `/effort xhigh` is the extra-high level. Fable supports `low`, `medium`, `high`, `xhigh`, and `max`, and Fable 5.2 starts at `medium`, so set `high` or `xhigh` for planning.
@@ -43,14 +49,14 @@ Session 1 does not add an MCP server. Supabase MCP is optional, in a later sessi
 
 - `CLAUDE.md` — about eight rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
 - `docs/app-spec.md` — a short plan template. Replace `<name>`.
-- `.github/workflows/ci.yml` — the pull-request check branch protection should require.
+- `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder).
+- `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets.
 - `.claude/settings.json` — allows routine git, `npm run`, and `gh pr create`. Asks before `gh api`. Denies pushes to `main` by exact name (`main-menu` is not denied), force-push, `gh pr merge`, recursive `rm`, and `supabase db reset`. Read denies for real env files and `.vercel/**` match at any depth. `Edit` and `Write` denies cover `.claude/**` and `.githooks/**`. Claude Code applies `Edit` rules to writes; the `Write` rules are there so the deny is visible in the file.
 - `.claude/hooks/guard.sh` — a PreToolUse speed bump, invoked with `bash`, with `"onFailure": "block"`. It is not a lock.
 - `.claude/hooks/notify.sh` — desktop or terminal ping when Claude finishes or is waiting.
 - `.claude/prod-ref` — the prod project ref, one line.
 - `.githooks/pre-push` — rejects a push to `main` or `master` after `core.hooksPath` is set.
 - `.claude/commands/review-stack.md` — checks plus a browser smoke test.
-- `.claude/commands/db-migrate.md` — database session only.
 - `.claude/agents/supabase-rls-auditor.md` — read-only RLS check. Ask for it when the schema changes.
 - `.claude/statusline.sh` — model, folder, branch, context, and session cost.
 
@@ -62,8 +68,8 @@ There is no kit `/ship`, `/plan`, or `/review` command. Those names belong to Cl
 |---|---|
 | Plan from a diagram or brainstorm, then approve it | `/model fable`, then `/effort high` or `/effort xhigh`. Switch back with `/model` before the build. |
 | Extra pass: checks, secrets, RLS, browser | `/review-stack` |
-| Database session: write a migration, do not apply it | `/db-migrate`, after the linked project is confirmed as dev |
-| Open a PR | `gh pr create`, or native `/ship`. Then look at the Vercel preview. Merge only when `ci` is green. |
+| Change the database | Add a file in `supabase/migrations/`. Dev: `supabase db push --remote` (dry run first). Prod runs itself when you merge. |
+| Open a PR | `gh pr create`, or native `/ship`. Then look at the Vercel preview. Merge only when `ci` and `db-check` are green. |
 
 ## The guard is a speed bump
 

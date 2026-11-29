@@ -2,6 +2,12 @@
 
 Moved here from `kit/CHANGELOG.md`. Students do not get a changelog in the copied kit.
 
+## 2026-11-29 (prod migrations from GitHub Actions)
+
+- Added `kit/.github/workflows/migrate-prod.yml`. On push to `main` (migration files or the workflow) and on `workflow_dispatch`, it runs `supabase db push --remote="$SUPABASE_PROD_DB_URL" --yes`. CLI 3.4.0 help: `--remote` takes a ref, branch, or database URL. `--db-url` is not in that help. The secret is passed only through `env:`.
+- `ci.yml` gained a `db-check` job with no secrets. It skips when there is no `supabase/` folder. Otherwise it runs `supabase db start`, then `supabase db reset --no-seed` (local by default in 3.4.0; `--local` is not in the help), then `supabase db advisors --type security --fail-on warn`.
+- Removed the `/db-migrate` slash command. Dev applies with `supabase db push --remote`. Prod applies only from the Action. The guard still allows a bare `--remote` and blocks a postgres URL and the secret's name. Mock suite: 194 pass, 0 fail.
+
 ## 2026-11-29 (harden, trim, cheat sheet)
 
 - Guard fails closed on empty or malformed input, is invoked with `bash`, and the PreToolUse hook sets `"onFailure": "block"`. Push blocks cover `+main`, quoted `main`, `--all`, `--mirror`, `gh api …/merge`, and any `git push` while `HEAD` is `main` or `master`. Env checks cover `vercel pull`, preview and production pulls, other destinations, nested `.env` paths, globs, and the extra readers (`diff`, `paste`, `tar`, `ln`, `git show`, `gh gist`). Also blocks absolute-path `rm`, `npx supabase@* db reset`, `supabase --debug db reset`, `psql … DROP`, `vercel --prod`, `vercel env rm`, and `bash <(curl …)`.

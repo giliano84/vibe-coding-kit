@@ -11,4 +11,6 @@ You describe what you want. Claude writes the code. You check the result and mer
 
 ## Later sessions
 
-`/review-stack` checks the change again. `/db-migrate` is for the database session.
+`/review-stack` checks the change again.
+
+Database changes reach prod automatically when you merge.
