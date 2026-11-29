@@ -1,5 +1,19 @@
 # Kit changelog
 
+## 2026-11-29 (guard env-file follow-up)
+
+- `guard.sh`: `vercel env pull` is allowed only with no filename, `.env.local`, or `.env.development.local` (and `--yes` / `-y` / `--environment=development`). Other destinations (`.env`, `.env.production`, `.env.production.local`) and `--environment=production` stay blocked. Reads of multi-dot real env files (`.env.development.local`, `.env.production.local`) are blocked. `.env.example` and `cp .env.example .env.local` stay allowed. Mock suite: 104 pass, 0 fail.
+
+## 2026-11-29 (aligned with the Zero to Production setup guide)
+
+- `guard.sh` v4: fails closed when `jq` is missing (v3 exited 0 and blocked nothing); blocks pushes to main or master (`git push origin main`, `HEAD:main`, `branch:main`, `git -C dir push origin main`); blocks any command that names the prod Supabase ref listed in the new `.claude/prod-ref`; allows `cp .env.example .env.local` and `vercel env pull`, which the guide's setup uses. Mock suite: 96 pass, 0 fail (two old ALLOW cases for pushing to main are now BLOCK).
+- `settings.json`: the allow list is read-only commands only. Removed `gh pr *` (it included `gh pr merge`), `gh issue *` (it included `gh issue delete`), `npm run *`, `git add` and `git commit`. Added denies for pushes to main, `gh pr merge` and `supabase db reset`. Replaced `Read(./.env.*)`, which also blocked `.env.example`, with explicit denies for real env files.
+- New `.githooks/pre-push`, versioned so a fresh clone gets it after `git config core.hooksPath .githooks`.
+- `CLAUDE.md` now carries the guide's rules: `@docs/app-spec.md`, GitHub Issues, naming rules, `comment on` descriptions, `supabase db push --remote` plus type generation, never touch prod, never merge. Dropped the Visuals section to keep it to rules only.
+- `/db-migrate`: applies to dev with `supabase db push --remote` (dry run first) and regenerates types. It used to say `npx supabase db push`, which targets a local database in CLI 3.x, or "a branch", a paid Supabase feature. Adds naming rules, `comment on` and additive-only changes.
+- `supabase-rls-auditor` also flags `security definer` functions without `set search_path`, views without `security_invoker`, and missing `comment on`. `test-runner` uses `npm run typecheck`.
+- READMEs: copy the kit after scaffolding; Supabase MCP is optional, read-only and pinned to the dev ref, and the CLI is the only write path; no write-mode Supabase MCP; constraints go in `CLAUDE.md`; platform notes.
+
 ## 2026-11-28 (planning pack and visuals)
 
 - Superpowers is the single optional planning pack. Install project-scoped (`claude plugin marketplace add anthropics/claude-plugins-official --scope project`, then `claude plugin install superpowers@claude-plugins-official --scope project`). Teach only `/superpowers:brainstorming` and `/superpowers:writing-plans` first. Plugin files still land in `~/.claude/plugins/`; cleanup steps and the claude.ai-synced note are in `README.md`.

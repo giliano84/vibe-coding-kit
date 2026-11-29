@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects pushes to main or master. Work on a branch and open a pull request.
+# Turn it on once per clone:  git config core.hooksPath .githooks
+# (git push --no-verify skips it, so it stops accidents, not every path to main.)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "pre-push: pushing to ${remote_ref#refs/heads/} is blocked. Push a branch and open a PR instead." >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0

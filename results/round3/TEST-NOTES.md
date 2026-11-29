@@ -5,7 +5,7 @@
 # Round 2 Claude Code add-on test notes
 
 Date: Saturday, Nov 28, 2026, 7:52–8:00 AM America/New_York
-Tester: Testicle, on the shared box (not Sebastian's personal machine)
+Tester: the test machine, on the shared box (not Sebastian's personal machine)
 Claude Code: 2.1.332 at `claude` on PATH
 Fixture: the Round 2 test repo (git repo, branch `addon-test`, updated kit copy plus a messy TS file and an RLS-gap migration)
 Logs: the Round 2 captures (not in this repo)

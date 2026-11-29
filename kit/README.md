@@ -1,4 +1,4 @@
-# Claude Code student kit
+# Claude Code starter kit
 
 Project-scoped add-ons for a Next.js + Supabase + Vercel + GitHub teaching stack. Copy this folder into a repo; do not install anything with `-g` or `--global`.
 
@@ -6,9 +6,11 @@ Requires Claude Code **2.1.330 or later** for native `/ship` (this box was teste
 
 ## What you get by copying the kit
 
-- `CLAUDE.md` — stack, commands, and teaching rules. It overwrites any existing `CLAUDE.md`; try it in a throwaway repo first, and replace the `<name>` placeholder.
-- `.claude/settings.json` — allow/deny rules (including `git push -f` and `rm -fr`) plus hooks and the status line.
-- `.claude/hooks/guard.sh` (v3), `format.sh`, `notify.sh` — best-effort PreToolUse guard, Prettier on edit, desktop/terminal notifications.
+- `CLAUDE.md` — stack, commands, and rules, matching the Zero to Production setup guide. It starts with `@docs/app-spec.md` (the one-page plan) and overwrites any existing `CLAUDE.md`; copy the kit after scaffolding, and replace the `<name>` placeholder.
+- `.claude/settings.json` — a read-only allow list, and deny rules for pushes to main, `gh pr merge`, `supabase db reset`, force-push, recursive `rm` and reading real `.env` files (`.env.example` stays readable). Plus hooks and the status line.
+- `.claude/hooks/guard.sh` (v4), `format.sh`, `notify.sh` — best-effort PreToolUse guard, Prettier on edit, desktop/terminal notifications. The guard also blocks pushes to main and any command naming the prod ref, allows `cp .env.example .env.local` and `vercel env pull`, and blocks everything if `jq` is missing.
+- `.claude/prod-ref` — put your **prod** Supabase project ref here so the guard blocks commands that name it.
+- `.githooks/pre-push` — rejects pushes to main. Turn it on with `git config core.hooksPath .githooks`.
 - `.claude/commands/review-stack.md`, `db-migrate.md`
 - `.claude/agents/code-reviewer.md`, `test-runner.md`, `supabase-rls-auditor.md`
 - `.claude/statusline.sh`
@@ -23,7 +25,7 @@ There is **no** kit `/ship` command. A file with that name would not load in an 
 | Default code review | Native `/code-review` (alias `/review`). Optional flags: `--fix`, `--comment`, effort levels, `ultra` for a cloud review. Also useful: native `/security-review` and `/simplify`. |
 | Extra read-only pass for secrets, RLS, and the Vercel build | Kit `/review-stack` |
 | Commit, open a GitHub PR, review, and watch CI | Native `/ship` (beta, Claude Code **2.1.330+**). Companion: `/steward` to watch without the first review. Never force-push. After the PR opens, check the Vercel preview. |
-| Write a Supabase migration with RLS, and not apply it | Kit `/db-migrate` |
+| Write a Supabase migration with RLS and `comment on` descriptions, and not apply it (applies to dev with `supabase db push --remote` after you approve) | Kit `/db-migrate` |
 
 Do not add a project command named `/plan`, `/review`, or `/ship`. Those names clash with built-ins (`/review` is an alias of `/code-review`; `/ship` is reserved).
 
@@ -142,6 +144,10 @@ Re-running `graphify install --project` restores the bare `graphify` commands; r
 - **Claude Whiteboards** (mention only): a shared board on claude.ai or Claude Desktop (paid plans, beta). Sketch architecture, a user flow, or a retro with Claude, then switch to Claude Code to build. It is not available in the Claude Code terminal. Board export is PNG (or ask Claude to turn the board into a doc or deck).
 - **Excalidraw:** skipped. The official MCP does not render a diagram in the Claude Code terminal. For a diagram in the repo, write Mermaid in markdown.
 
+## Platform notes
+
+The hooks and status line are bash scripts that need `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). They haven't been tested on Windows or in Claude Code Desktop yet. The status line is a terminal feature, and `notify.sh` uses `osascript` (macOS) or `notify-send` (Linux), falling back to the terminal bell.
+
 ## Hook mocks
 
 From this kit directory:
@@ -150,4 +156,4 @@ From this kit directory:
 bash .claude/hooks/run-mocks.sh
 ```
 
-The guard is best-effort, not a security boundary. A script file that reads `.env` internally is not caught; the `Read(./.env*)` deny rules and `CLAUDE.md` still apply.
+The guard is best-effort, not a security boundary. A script file that reads `.env` internally is not caught; the explicit Read denies for real env files in `.claude/settings.json` (`.env`, `.env.local`, `.env.*.local`, `.env.production*`, `.env.development`) and `CLAUDE.md` still apply. `.env.example` stays readable.
