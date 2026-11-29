@@ -38,6 +38,8 @@ All installs were project-scoped. Live `claude -p` runs used Haiku. No secrets a
 
 Updated Nov 28, 2026 (America/New_York) after the Superpowers vs planning-with-files head-to-head and the Whiteboards / Excalidraw review. The pass/fail table above is the historical test record (the original kit `/plan`, `/review`, and `/ship` were what Round 1 ran; `/plan-files` was later folded into `CLAUDE.md`). The default kit on disk is the set below. Details: `kit/README.md`, `kit/CHANGELOG.md`, `results/NATIVE-OVERLAP.md`, and `results/round5-explore/NOTES.md`.
 
+Updated Nov 29, 2026 (America/New_York) after Round 6: the 11 queued catalog items were closed (2 Optional outside the kit, 9 Rejected). Counts are now 13 Adopted, 8 Optional, 0 To evaluate, and 21 Rejected.
+
 **Ship to students as the default kit** (copy from `kit/`, then add MCP entries with `--scope project`):
 
 1. `CLAUDE.md` (warn that it overwrites; replace the `<name>` placeholder).
