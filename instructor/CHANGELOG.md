@@ -2,6 +2,14 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (work doesn't have to be linear)
+
+Matches the guide's Step 7 suggestions "It doesn't have to be a straight line". The guarantees stay: never push to main, merge only through a PR with a green check, prod migrations only from the Action.
+
+- `CLAUDE.md`: small tweaks while you look at localhost need no plan and no smoke test each time. The smoke test and full checks happen before a PR is opened or marked ready. Ideas outside the branch's goal become issues; tweaks to the feature in progress are fine. Unfinished work can stay on its branch (commit, push, optional draft PR). Commit before switching branches; bring an older branch up to date with `main`. A half-done feature isn't merged, or goes out in smaller working pieces. Never edit a migration that already ran on dev. The dev database is shared by all branches: if `db push` finds migrations this branch doesn't have, stop and explain before repairing.
+- `CHEATSHEET.md`: new section "You don't have to go in a straight line".
+- No guard or permission changes. Commit, push, `gh pr create --draft`, `git switch`, `git stash` and updating from `main` already pass the guard; commands outside the allow list still ask.
+
 ## 2026-11-29 (match the guide's Step 4 kit copy)
 
 The guide's Step 4 now copies the kit instead of having Claude write the guardrails, `CLAUDE.md` and the pre-push hook. Step 2 installs `jq`. The READMEs now match.

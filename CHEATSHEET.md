@@ -9,6 +9,15 @@ You describe what you want. Claude writes the code. You check the result and mer
 5. Merge only when the GitHub check is green.
 6. If Claude says blocked or denied, stop and ask.
 
+## You don't have to go in a straight line
+
+The steps above are how a feature reaches the live site. Inside a branch, work your way:
+
+- Ask for small tweaks one at a time while you look at localhost. No plan needed.
+- Stop half-way: ask Claude to commit and push the branch. Come back later.
+- Switch tasks: commit first, then start a new branch from `main`.
+- Merge only what works. A merge goes live.
+
 ## Also good to know
 
 `/review-stack` checks the change again.
