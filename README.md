@@ -23,19 +23,20 @@ Third-party skills, plugins, and MCP servers are credited by link. This repo doe
 
 ## Quick start
 
-Read [CHEATSHEET.md](CHEATSHEET.md) first. Copy the kit into a project **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. This overwrites any existing `CLAUDE.md`. Full setup is in [`kit/README.md`](kit/README.md). The short version:
+Read [CHEATSHEET.md](CHEATSHEET.md) first. Step 4 of the setup guide has Claude copy the kit for you. By hand, copy it **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. This overwrites any existing `CLAUDE.md`. Leave out the kit's `README.md`, `docs/app-spec.md` (unless you have no plan yet) and `.github/` (the guide adds the workflows in Steps 6 and 7). Full setup is in [`kit/README.md`](kit/README.md). The short version, from your project folder:
 
 ```bash
-cp -r kit/. .
+git clone --depth 1 https://github.com/giliano84/vibe-coding-kit ../vibe-coding-kit-tmp
+cp -r ../vibe-coding-kit-tmp/kit/.claude ../vibe-coding-kit-tmp/kit/.githooks ../vibe-coding-kit-tmp/kit/CLAUDE.md .
 git config core.hooksPath .githooks
 ```
 
-1. Replace `<name>` in `CLAUDE.md` and `docs/app-spec.md`.
+1. Replace `<name>` in `CLAUDE.md` (and in `docs/app-spec.md` if you copied the template).
 2. Accept the workspace trust dialog once.
 3. Install `jq`. Without it, the guard blocks every command.
-4. Turn on **GitHub branch protection** for `main` and require the **`ci`** and **`db-check`** checks from `kit/.github/workflows/ci.yml`. Keep the repo **public** so branch protection is free (a private repo needs a paid plan). The guard and the pre-push hook are a speed bump, not a lock.
-5. Install the Supabase CLI in the project: `npm install -D supabase@3.4.0`. The workflows pin that version. Do not use `latest`.
-6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, you set the secret in your own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
+4. Turn on **GitHub branch protection** for `main` and require the **`ci`** and **`db-check`** checks from `kit/.github/workflows/ci.yml`. GitHub enforces it for free only on a **public** repo. On a private repo (the guide's default) the Free plan doesn't enforce it. The guard and the pre-push hook are a speed bump, not a lock.
+5. Use the Supabase CLI from Step 2 of the setup guide. The workflows pin version `3.4.0`; set that pin to the version `supabase --version` prints, and never use `latest`.
+6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `supabase projects list` and `supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, you set the secret in your own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
 7. For planning, use `/model fable` and then `/effort high` (or `/effort xhigh`). Switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
 
 The default kit adds no MCP server. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
@@ -50,14 +51,14 @@ bash instructor/run-mocks.sh
 
 This is what you copy into your project. It adds no MCP server. Native `/code-review` remains available. Your day-to-day path is the cheat sheet, not a pile of commands.
 
-1. `CLAUDE.md` (it overwrites; replace `<name>`) and `docs/app-spec.md`.
+1. `CLAUDE.md` (it overwrites; replace `<name>`), plus the `docs/app-spec.md` template if you have no plan yet.
 2. `.claude/settings.json`. Routine writes are allowed (`git add`, `git commit`, `git push origin HEAD` on a non-main branch, `git switch -c`, `npm run`, `gh pr create`). `gh api` asks. Pushes to `main` are denied by exact name, so `main-menu` is allowed. `Edit` rules block changes to `.claude/**` and `.githooks/**`.
 3. `.claude/hooks/guard.sh` (speed bump, fail closed) and `notify.sh`, `.claude/prod-ref`, and `.githooks/pre-push` (on after `git config core.hooksPath .githooks`).
 4. The RLS auditor only. `code-reviewer` and `test-runner` are gone. Lint, typecheck, and tests are a `CLAUDE.md` rule, part of `/review-stack`, and the `ci` check.
 5. `/review-stack` (checks and a browser smoke test). Do not add project commands named `/plan`, `/review`, or `/ship`. There is no migration slash command.
 6. Status line and notifications.
-7. `.github/workflows/ci.yml` (`ci` and `db-check`) and `.github/workflows/migrate-prod.yml`. Branch protection on public `main` must require `ci` and `db-check`.
-8. Supabase CLI `3.4.0` as a project devDependency (`npm install -D supabase@3.4.0`).
+7. `.github/workflows/ci.yml` (`ci` and `db-check`) and `.github/workflows/migrate-prod.yml`, added later in the guide's Steps 6 and 7. Branch protection on public `main` must require `ci` and `db-check`.
+8. The Supabase CLI from the guide's Step 2, with the workflows pinned to the same version (`3.4.0` in the kit).
 
 Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, comes later: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not part of the kit. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), or `npx playwright`. Do not add an MCP server for it.
 
