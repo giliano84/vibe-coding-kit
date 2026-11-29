@@ -9,6 +9,7 @@ Matches the guide's Step 7 suggestions "It doesn't have to be a straight line". 
 - `CLAUDE.md`: small tweaks while you look at localhost need no plan and no smoke test each time. The smoke test and full checks happen before a PR is opened or marked ready. Ideas outside the branch's goal become issues; tweaks to the feature in progress are fine. Unfinished work can stay on its branch (commit, push, optional draft PR). Commit before switching branches; bring an older branch up to date with `main`. A half-done feature isn't merged, or goes out in smaller working pieces. Never edit a migration that already ran on dev. The dev database is shared by all branches: if `db push` finds migrations this branch doesn't have, stop and explain before repairing.
 - `CHEATSHEET.md`: new section "You don't have to go in a straight line".
 - No guard or permission changes. Commit, push, `gh pr create --draft`, `git switch`, `git stash` and updating from `main` already pass the guard; commands outside the allow list still ask.
+
 ## 2026-11-29 (catalog export from Notion)
 
 - `catalog/catalog.csv` and `catalog/catalog.md`: refreshed from Notion after PR #5. The CLAUDE.md row now includes the PR #3 and PR #5 notes (eleven rules). The guard row is 195/195. The `code-review` row notes that the README warning ships in the kit. The Ruflo skip note again includes small-factory automation. Same rows, columns and statuses.
