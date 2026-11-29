@@ -1,4 +1,4 @@
-# Session 1 cheat sheet
+# Cheat sheet
 
 You describe what you want. Claude writes the code. You check the result and merge it.
 
@@ -9,7 +9,7 @@ You describe what you want. Claude writes the code. You check the result and mer
 5. Merge only when the GitHub check is green.
 6. If Claude says blocked or denied, stop and ask.
 
-## Later sessions
+## Also good to know
 
 `/review-stack` checks the change again.
 

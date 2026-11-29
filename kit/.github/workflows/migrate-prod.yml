@@ -1,6 +1,6 @@
-# Copied into the student project with the kit.
+# Copied into your project with the kit.
 # Runs only after a PR merges to main and the migration files changed.
-# The student sets SUPABASE_PROD_DB_URL with `gh secret set` before merging this
+# You set SUPABASE_PROD_DB_URL with `gh secret set` before merging this
 # file, because the first push of the workflow starts a run. Claude never sets
 # or sees that secret.
 name: Migrate prod

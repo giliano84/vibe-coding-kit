@@ -6,7 +6,7 @@ The test machine's nickname has been removed from the working tree (catalog note
 
 ## Before sharing
 
-- [ ] Rewrite for the real audience: private individuals building their own apps, not students in a class. "student" appears about 105 times and "class" about 18 times, mostly in `README.md`, `catalog/` and `results/`.
+- [ ] Rewrite for the real audience: private individuals building their own apps. Done on 2026-11-29 for the top-level docs, `kit/` and `instructor/`. Still to do: the history notes in `catalog/` and `results/`, and decide whether to rename the `instructor/` folder.
 - [ ] Decide whether the tester's first name should stay in `results/` (about 50 places), or use "the tester".
 - [ ] Confirm the copyright line in `README.md`, then delete the sentence asking to confirm it.
 - [ ] `instructor/CHANGELOG.md` mentions `guard.sh.orig` and `guard.sh.v2`, which aren't in the repo. Remove those mentions.
@@ -18,4 +18,4 @@ The test machine's nickname has been removed from the working tree (catalog note
 
 - [ ] Re-run the live Round 1 checks with `guard.sh` v4 (only the mock suite has run so far).
 - [ ] Test the kit on Windows and in Claude Code Desktop (hooks need bash and `jq`; the status line is terminal-only).
-- [x] `@docs/app-spec.md` now ships as `kit/docs/app-spec.md`, so the import at the top of `CLAUDE.md` has a file to load. Students still replace the `<name>` placeholder.
+- [x] `@docs/app-spec.md` now ships as `kit/docs/app-spec.md`, so the import at the top of `CLAUDE.md` has a file to load. You still replace the `<name>` placeholder.

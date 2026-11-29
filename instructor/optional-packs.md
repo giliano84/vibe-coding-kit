@@ -1,6 +1,6 @@
 # Optional packs
 
-Not part of the student kit and not Session 1. If you install one, review scripts before running them, and never use `-g` or `--global`. The student kit no longer ships `format.sh`, `code-reviewer`, or `test-runner`.
+Not part of the default kit and not needed to start. If you install one, review scripts before running them, and never use `-g` or `--global`. The default kit no longer ships `format.sh`, `code-reviewer`, or `test-runner`.
 
 ## Superpowers — the single planning pack
 
@@ -11,12 +11,12 @@ claude plugin marketplace add anthropics/claude-plugins-official --scope project
 claude plugin install superpowers@claude-plugins-official --scope project
 ```
 
-Teach only these two skills first:
+Start with only these two skills:
 
 - `/superpowers:brainstorming` — clarify the idea and write a design doc
 - `/superpowers:writing-plans` — write a step-by-step plan to disk
 
-Leave the rest of the plugin until students are comfortable with those two.
+Leave the rest of the plugin until you are comfortable with those two.
 
 The project only records enablement in `.claude/settings.json`. The plugin itself is downloaded to `~/.claude/plugins/` (usually `~/.claude/plugins/cache/`). That is true even with `--scope project`.
 
@@ -62,7 +62,7 @@ Skip that repo's `/plugin install` route (it writes to the user cache).
 
 ## Graphify (advanced)
 
-A local AST knowledge graph you can query. It is not part of the default kit, and Claude Code 2.1.332 has no built-in equivalent. Use it when a student repo is large enough that a graph helps.
+A local AST knowledge graph you can query. It is not part of the default kit, and Claude Code 2.1.332 has no built-in equivalent. Use it when your repo is large enough that a graph helps.
 
 ```bash
 python3 -m venv .venv
@@ -108,4 +108,4 @@ Re-running `graphify install --project` restores the bare `graphify` commands; r
 
 ## Prettier
 
-The PostToolUse `format.sh` hook was removed from the student kit. Lint, typecheck, and tests run from `CLAUDE.md` and `/review-stack`, and the `ci` GitHub check runs them on the pull request. A project can still add Prettier as a devDependency without a hook.
+The PostToolUse `format.sh` hook was removed from the default kit. Lint, typecheck, and tests run from `CLAUDE.md` and `/review-stack`, and the `ci` GitHub check runs them on the pull request. A project can still add Prettier as a devDependency without a hook.

@@ -1,10 +1,10 @@
 # Vibe Coding Kit
 
-A project-scoped starter kit, catalog, and test record for teaching vibe coding with [Claude Code](https://docs.anthropic.com/en/docs/claude-code), GitHub, Supabase, and Vercel — including workflow automation for small and mid-size manufacturers.
+A project-scoped starter kit, catalog, and test record for building your own app with [Claude Code](https://docs.anthropic.com/en/docs/claude-code), GitHub, Supabase, and Vercel — including workflow automation for small and mid-size manufacturers.
 
-This repository is a public snapshot of the teaching kit used in class. Everything in the default kit lives in the student repo, so cleanup is deleting files. Nothing is installed user-level or global.
+This repository is a public snapshot of the kit. Everything in the default kit lives in your project's repo, so cleanup is deleting files. Nothing is installed user-level or global.
 
-Session 1 is six steps: [CHEATSHEET.md](CHEATSHEET.md). Students are not writing the code. They hand Claude a diagram or a brainstorm, approve the plan, let Claude build and try it, then merge when the GitHub check is green.
+The everyday loop is six steps: [CHEATSHEET.md](CHEATSHEET.md). You don't write the code. You hand Claude a diagram or a brainstorm, approve the plan, let Claude build and try it, then merge when the GitHub check is green.
 
 The kit was tested with Claude Code **2.1.332** (native `/ship` needs **2.1.330 or later**. The guard's fail-closed `"onFailure": "block"` needs **2.1.295 or later**).
 
@@ -12,9 +12,9 @@ The kit was tested with Claude Code **2.1.332** (native `/ship` needs **2.1.330 
 
 | Path | What it is |
 | --- | --- |
-| [CHEATSHEET.md](CHEATSHEET.md) | Session 1, six steps, one page. |
+| [CHEATSHEET.md](CHEATSHEET.md) | The everyday loop: six steps, one page. |
 | [`kit/`](kit/) | The starter kit you copy into a project. Setup is in [`kit/README.md`](kit/README.md). |
-| [`instructor/`](instructor/) | Mock suite, kit changelog, and optional packs. Not copied into a student project. |
+| [`instructor/`](instructor/) | Mock suite, kit changelog, and optional packs. Not copied into your project. |
 | [`catalog/catalog.md`](catalog/catalog.md) | Export of the Claude Code catalog, grouped by status. A spreadsheet version is in [`catalog/catalog.csv`](catalog/catalog.csv). |
 | [`catalog/shortlist.md`](catalog/shortlist.md) | Historical Nov 27, 2026 shortlist that started the tests. Later rounds changed some recommendations — use the kit and catalog as the current source of truth. |
 | [`results/`](results/) | Cleaned write-ups of the hands-on tests (Rounds 1–5). |
@@ -35,12 +35,12 @@ git config core.hooksPath .githooks
 3. Install `jq`. Without it, the guard blocks every command.
 4. Turn on **GitHub branch protection** for `main` and require the **`ci`** and **`db-check`** checks from `kit/.github/workflows/ci.yml`. Keep the repo **public** so branch protection is free (a private repo needs a paid plan). The guard and the pre-push hook are a speed bump, not a lock.
 5. Install the Supabase CLI in the project: `npm install -D supabase@3.4.0`. The workflows pin that version. Do not use `latest`.
-6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, the student sets the secret in their own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
-7. For planning, students use `/model fable` and then `/effort high` (or `/effort xhigh`). They switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
+6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, you set the secret in your own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
+7. For planning, use `/model fable` and then `/effort high` (or `/effort xhigh`). Switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
 
-Session 1 adds no MCP server. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not in the course.
+The default kit adds no MCP server. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
 
-Instructors check the guard from this repo, not from a student project:
+To check the guard, run the mock suite from this repo, not from your project:
 
 ```bash
 bash instructor/run-mocks.sh
@@ -48,7 +48,7 @@ bash instructor/run-mocks.sh
 
 ## Recommended default kit
 
-Ship this to students. Session 1 does not add an MCP server. Native `/code-review` remains available. The student path is the cheat sheet, not a pile of commands.
+This is what you copy into your project. It adds no MCP server. Native `/code-review` remains available. Your day-to-day path is the cheat sheet, not a pile of commands.
 
 1. `CLAUDE.md` (it overwrites; replace `<name>`) and `docs/app-spec.md`.
 2. `.claude/settings.json`. Routine writes are allowed (`git add`, `git commit`, `git push origin HEAD` on a non-main branch, `git switch -c`, `npm run`, `gh pr create`). `gh api` asks. Pushes to `main` are denied by exact name, so `main-menu` is allowed. `Edit` rules block changes to `.claude/**` and `.githooks/**`.
@@ -59,14 +59,14 @@ Ship this to students. Session 1 does not add an MCP server. Native `/code-revie
 7. `.github/workflows/ci.yml` (`ci` and `db-check`) and `.github/workflows/migrate-prod.yml`. Branch protection on public `main` must require `ci` and `db-check`.
 8. Supabase CLI `3.4.0` as a project devDependency (`npm install -D supabase@3.4.0`).
 
-Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, is a later session: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not in the course. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), or `npx playwright`. Do not add an MCP server for it.
+Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, comes later: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not part of the kit. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), or `npx playwright`. Do not add an MCP server for it.
 
 ## Optional add-ons
 
-Not Session 1. Install steps are in [`instructor/optional-packs.md`](instructor/optional-packs.md).
+Not needed to start. Install steps are in [`instructor/optional-packs.md`](instructor/optional-packs.md).
 
-- **[Superpowers](https://github.com/obra/superpowers)** — the single optional planning pack. Teach `/superpowers:brainstorming` and `/superpowers:writing-plans` first.
-- **Claude Whiteboards** — mention in class, not in the kit. Not available in the Claude Code terminal.
+- **[Superpowers](https://github.com/obra/superpowers)** — the single optional planning pack. Start with `/superpowers:brainstorming` and `/superpowers:writing-plans`.
+- **Claude Whiteboards** — worth knowing about, not in the kit. Not available in the Claude Code terminal.
 - **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** — core skill only.
 - **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`** — optional. Native `/code-review` is the review path.
 - **[Graphify](https://github.com/Graphify-Labs/graphify)** — advanced, only for a repo big enough to query.
@@ -87,8 +87,8 @@ Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, Am
 - **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (v3 then, 71/71 mocks; now v4, 96/96), slash commands, statusline, and notifications. Nothing leaked to `~`.
 - **Round 2 — passed.** Supabase, Context7, Vercel, subagents, Prettier, and `gh` / optional GitHub MCP, including live MCP queries after auth and re-consent.
 - **Round 3 — passed.** Playwright and the skill packs passed. Graphify was first partial, then retested **PASS** as an optional advanced extra.
-- **Round 4 — complete, not in the kit.** Codex vs Claude as a separate checker on two planted-bug sets. Students only have Claude; the second-checker step is a second Claude session or native `/code-review`.
-- **Round 5 — complete.** Superpowers won the planning head-to-head and is the single optional planning pack; planning-with-files is rejected (overlap). The kit slash command that remains is `/review-stack`. Claude Whiteboards: mention in class, not in the kit. Excalidraw MCP: rejected (connected but rendered nothing in the terminal; use Mermaid).
+- **Round 4 — complete, not in the kit.** Codex vs Claude as a separate checker on two planted-bug sets. The kit assumes you only have Claude; the second-checker step is a second Claude session or native `/code-review`.
+- **Round 5 — complete.** Superpowers won the planning head-to-head and is the single optional planning pack; planning-with-files is rejected (overlap). The kit slash command that remains is `/review-stack`. Claude Whiteboards: worth knowing about, not in the kit. Excalidraw MCP: rejected (connected but rendered nothing in the terminal; use Mermaid).
 
 | Item | Result |
 | --- | --- |
@@ -110,9 +110,9 @@ Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, Am
 | agent-skills (`code-review-and-quality`) | PASS (now optional; native `/code-review` is the default) |
 | Graphify | PASS (now optional; advanced extra for repos big enough to query) |
 | Superpowers (obra/superpowers v7.0.2) | PASS (now optional; single planning pack; $0.036 vs $0.046) |
-| Claude Whiteboards | Mention in class, not in the kit (not available in Claude Code 2.1.332) |
+| Claude Whiteboards | Worth knowing about, not in the kit (not available in Claude Code 2.1.332) |
 | Excalidraw MCP | Rejected (connected but rendered nothing in the terminal; use Mermaid) |
-| Codex cross-review | Rejected for the kit (students only have Claude; use a second Claude session or native `/code-review`) |
+| Codex cross-review | Rejected for the kit (the kit assumes you only have Claude; use a second Claude session or native `/code-review`) |
 
 ### Cost
 
@@ -122,14 +122,14 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 - **planning-with-files** — overlaps Superpowers; keep one planning pack (Superpowers).
 - **Excalidraw MCP** — connected but rendered nothing in the terminal. Use Mermaid in markdown instead.
-- **Codex cross-review** — not in the kit (students only have Claude). The separate-checker step is a second Claude session or native `/code-review`.
+- **Codex cross-review** — not in the kit (the kit assumes you only have Claude). The separate-checker step is a second Claude session or native `/code-review`.
 - **taste-skill** if UI UX Pro Max is already in the kit (pick one). This was a kit-default skip, not a quality failure, and it was not re-tested in Round 3.
 - **Claude plugins / marketplaces** — even a "project" install drops files in `~/.claude/plugins/`. Superpowers is the exception we still recommend, with that caveat.
 - `npx skills add -g` and `uipro init --global` — user-level.
 - Any **write-mode Supabase MCP**, even briefly. Create projects in the Supabase dashboard. A write MCP's `apply_migration` changes the database without a migration file in the repo, so the repo and the database drift apart and the next `supabase db push` fails.
 - `--permission-mode bypassPermissions` or `dontAsk` without an allowlist.
 
-## Setup gotchas (teach these)
+## Setup gotchas
 
 1. **Credentials file is shared.** `~/.claude/.credentials.json` holds both the Claude login and MCP logins. The first MCP OAuth in this test wiped the Claude login; later MCP logins did not. After any MCP login, run `claude auth status` and `claude mcp get`. If Claude is expired, re-login, then confirm MCP is still connected.
 2. **Each MCP URL is a separate login.** Changing `features`, `read_only`, or `project_ref` makes the server show "Needs authentication". Pin `project_ref` from day one.
@@ -147,11 +147,11 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **11 Adopted**, **6 Optional**, **11 To evaluate**, **11 Rejected** (39 rows). No benchmark scores were recorded.
 
-Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, later session) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify. Vercel MCP is Rejected for this course. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
+Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
 
 ## Further reading (from an X post, not part of the tested kit)
 
-Use the [Harness Engineering](https://x.com/choopyplug1/status/2088973320964215253) article as a teaching framework — it is outside reading, not something the kit was built on:
+Use the [Harness Engineering](https://x.com/choopyplug1/status/2088973320964215253) article as a framework — it is outside reading, not something the kit was built on:
 
 - A separate checker — don't let the same agent grade its own work.
 - Approval before irreversible actions — pushes, deploys, and database migrations wait for a human; routine file reads and commits can run freely.

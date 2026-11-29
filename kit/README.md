@@ -2,7 +2,7 @@
 
 Project-scoped files for a Next.js + Supabase + Vercel + GitHub app. Copy this folder into the project. Do not install anything with `-g` or `--global`.
 
-Session 1 is the six steps in `CHEATSHEET.md` at the root of the teaching repo. This page is the one-time setup. After you copy the kit, that cheat sheet stays in the teaching repo.
+The everyday loop is the six steps in `CHEATSHEET.md` at the root of the vibe-coding-kit repo. This page is the one-time setup. After you copy the kit, that cheat sheet stays in the kit repo.
 
 Requires Claude Code **2.1.330 or later** (this kit was tested on **2.1.332**). The guard's `"onFailure": "block"` needs **2.1.295 or later**.
 
@@ -26,7 +26,7 @@ Then:
    - Require a pull request before merging.
    - Require the **`ci`** and **`db-check`** status checks from `.github/workflows/ci.yml`. `db-check` stays green when the project has no `supabase/` folder yet.
    - Do not allow force pushes.
-5. On each pull request, `ci` installs dependencies, then runs `lint`, `typecheck`, `test`, and `build` when those npm scripts exist (a missing script is skipped). It also runs a gitleaks secret scan. Personal GitHub accounts need no extra license. An organization repo needs a free `GITLEAKS_LICENSE` secret. Never commit a license key.
+5. On each pull request, `ci` installs dependencies, then runs `lint`, `typecheck`, and `test` when those npm scripts exist (a missing script is skipped). It does not run `build`, because Vercel already builds every pull request. It also runs a gitleaks secret scan. Personal GitHub accounts need no extra license. An organization repo needs a free `GITLEAKS_LICENSE` secret. Never commit a license key.
 6. Install the **Supabase CLI** in the project, not globally: `npm install -D supabase@3.4.0`. The workflows pin that same version. Keep the pin on the version you tested; do not use `latest`. Check with `npx supabase --version`.
 7. Put the **prod** Supabase project ref (it is not a secret) on one line in `.claude/prod-ref`. Leave the dev ref out of that file.
 8. Schema changes are files in `supabase/migrations/`. Dev gets them with `npx supabase db push --remote --dry-run`, then `npx supabase db push --yes --remote`, after `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod gets them only from `.github/workflows/migrate-prod.yml` after a merge. Before you merge that workflow, set the prod database URL yourself in your own terminal. Merging the workflow file starts a run, so the secret has to exist first:
@@ -43,7 +43,7 @@ Then:
    - To change only this session, run `/model` with no argument and press `s` on the Fable row. Left and right arrows in that picker change effort. Session-only effort needs Claude Code 2.1.257 or later.
 10. Do not run Claude Code's `/statusline` command. That writes a script under `~/.claude/`. This kit already has a status line.
 
-Session 1 does not add an MCP server. Supabase MCP is optional, in a later session, read-only, and pinned to the dev project. Vercel MCP is not in the course.
+The kit does not add an MCP server. Supabase MCP is optional, for later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
 
 ## What you get
 
