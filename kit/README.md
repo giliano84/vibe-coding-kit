@@ -8,28 +8,39 @@ Requires Claude Code **2.1.330 or later** (this kit was tested on **2.1.332**). 
 
 ## Setup
 
-Copy the kit **after** the app is scaffolded. `create-next-app` refuses a folder that already holds a `CLAUDE.md`. Copying overwrites an existing `CLAUDE.md`.
+Step 4 of the setup guide has Claude do this for you. To do it by hand, copy the kit **after** the app is scaffolded: `create-next-app` refuses a folder that already holds a `CLAUDE.md`. Copying overwrites an existing `CLAUDE.md`.
+
+From your project folder (macOS, Linux, or Git Bash on Windows):
 
 ```bash
-cp -r kit/. .
+git clone --depth 1 https://github.com/giliano84/vibe-coding-kit ../vibe-coding-kit-tmp
+cp -r ../vibe-coding-kit-tmp/kit/.claude ../vibe-coding-kit-tmp/kit/.githooks ../vibe-coding-kit-tmp/kit/CLAUDE.md .
 git config core.hooksPath .githooks
 ```
 
-That second command turns on the versioned pre-push hook, which rejects a push to `main` or `master`.
+Then delete `../vibe-coding-kit-tmp`.
+
+This copies everything in `kit/` except three things:
+
+- `README.md`: this page. Your project keeps its own README.
+- `docs/app-spec.md`: a blank plan template. Copy it only if you don't have a plan yet. Otherwise it would replace yours.
+- `.github/`: the workflows. The guide adds `ci.yml` in Step 6 and `migrate-prod.yml` in Step 7. Don't add `migrate-prod.yml` earlier: merging it starts a prod run, and its secret has to exist first.
+
+The `git config` command turns on the versioned pre-push hook, which rejects a push to `main` or `master`.
 
 Then:
 
-1. In `CLAUDE.md` and `docs/app-spec.md`, replace the `<name>` placeholder with the project name.
+1. In `CLAUDE.md` (and `docs/app-spec.md` if you copied the template), replace the `<name>` placeholder with the project name.
 2. Accept the workspace trust dialog once. Hooks and the allow list stay off until you do.
 3. Install `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). Without it, the guard blocks every command.
-4. Turn on **GitHub branch protection** for `main`. This is the real stop. The guard and the pre-push hook are a speed bump: they catch common mistakes, and a determined command can still get around them. Branch protection is free on a **public** repo. A private repo needs a paid GitHub plan.
+4. Turn on **GitHub branch protection** for `main`. This is the real stop. The guard and the pre-push hook are a speed bump: they catch common mistakes, and a determined command can still get around them. GitHub enforces it for free only on a **public** repo. The guide makes a private repo, and on the Free plan GitHub shows the setting but doesn't enforce it. Then the guard, the pre-push hook and your own review before merging are the stops.
    - Require a pull request before merging.
    - Require the **`ci`** and **`db-check`** status checks from `.github/workflows/ci.yml`. `db-check` stays green when the project has no `supabase/` folder yet.
    - Do not allow force pushes.
 5. On each pull request, `ci` installs dependencies, then runs `lint`, `typecheck`, and `test` when those npm scripts exist (a missing script is skipped). It does not run `build`, because Vercel already builds every pull request. It also runs a gitleaks secret scan. Personal GitHub accounts need no extra license. An organization repo needs a free `GITLEAKS_LICENSE` secret. Never commit a license key.
-6. Install the **Supabase CLI** in the project, not globally: `npm install -D supabase@3.4.0`. The workflows pin that same version. Keep the pin on the version you tested; do not use `latest`. Check with `npx supabase --version`.
+6. Use the Supabase CLI from Step 2 of the setup guide. The workflows pin version `3.4.0`; set that pin to the version `supabase --version` prints, and never use `latest`.
 7. Put the **prod** Supabase project ref (it is not a secret) on one line in `.claude/prod-ref`. Leave the dev ref out of that file.
-8. Schema changes are files in `supabase/migrations/`. Dev gets them with `npx supabase db push --remote --dry-run`, then `npx supabase db push --yes --remote`, after `npx supabase projects list` and `npx supabase status` show the linked project is dev. Prod gets them only from `.github/workflows/migrate-prod.yml` after a merge. Before you merge that workflow, set the prod database URL yourself in your own terminal. Merging the workflow file starts a run, so the secret has to exist first:
+8. Schema changes are files in `supabase/migrations/`. Dev gets them with `supabase db push --remote --dry-run`, then `supabase db push --yes --remote`, after `supabase projects list` and `supabase status` show the linked project is dev. Prod gets them only from `.github/workflows/migrate-prod.yml` after a merge. Before you merge that workflow, set the prod database URL yourself in your own terminal. Merging the workflow file starts a run, so the secret has to exist first:
 
    ```bash
    gh secret set SUPABASE_PROD_DB_URL
@@ -49,8 +60,8 @@ The kit does not add an MCP server. Supabase MCP is optional, for later, read-on
 
 - `CLAUDE.md` — eleven rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
 - `docs/app-spec.md` — a short plan template. Replace `<name>`.
-- `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder).
-- `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets.
+- `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder). Added in the guide's Step 6.
+- `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets. Added in the guide's Step 7, after the secret is set.
 - `.claude/settings.json` — allows routine git, `npm run`, and `gh pr create`. Asks before `gh api`. Denies pushes to `main` by exact name (`main-menu` is not denied), force-push, `gh pr merge`, recursive `rm`, and `supabase db reset`. Read denies for real env files and `.vercel/**` match at any depth. `Edit` and `Write` denies cover `.claude/**` and `.githooks/**`. Claude Code applies `Edit` rules to writes; the `Write` rules are there so the deny is visible in the file.
 - `.claude/hooks/guard.sh` — a PreToolUse speed bump, invoked with `bash`, with `"onFailure": "block"`. It is not a lock.
 - `.claude/hooks/notify.sh` — desktop or terminal ping when Claude finishes or is waiting.
