@@ -2,6 +2,10 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (README numbers)
+
+- `README.md`: the guard row and Round 1 line say 195/195 mocks (was 96/96). Catalog counts match the export: 13 Adopted, 8 Optional, 0 To evaluate, 21 Rejected (42 rows). Round 6 added to the results summary. No kit changes.
+
 ## 2026-11-29 (work doesn't have to be linear)
 
 Matches the guide's Step 7 suggestions "It doesn't have to be a straight line". The guarantees stay: never push to main, merge only through a PR with a green check, prod migrations only from the Action.

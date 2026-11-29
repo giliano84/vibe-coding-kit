@@ -85,17 +85,18 @@ Not needed to start. Install steps are in [`instructor/optional-packs.md`](instr
 
 Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, America/New_York. All installs were project-scoped. Live `claude -p` runs used Haiku unless noted. Full write-ups are in [`results/`](results/). The table below is that record. The kit on disk has since dropped `format.sh`, `code-reviewer`, and `test-runner`. The guard mocks now live at `instructor/run-mocks.sh`.
 
-- **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (v3 then, 71/71 mocks; now v4, 96/96), slash commands, statusline, and notifications. Nothing leaked to `~`.
+- **Round 1 — passed.** `CLAUDE.md`, permissions, the PreToolUse guard (v3 then, 71/71 mocks; now v4, 195/195), slash commands, statusline, and notifications. Nothing leaked to `~`.
 - **Round 2 — passed.** Supabase, Context7, Vercel, subagents, Prettier, and `gh` / optional GitHub MCP, including live MCP queries after auth and re-consent.
 - **Round 3 — passed.** Playwright and the skill packs passed. Graphify was first partial, then retested **PASS** as an optional advanced extra.
 - **Round 4 — complete, not in the kit.** Codex vs Claude as a separate checker on two planted-bug sets. The kit assumes you only have Claude; the second-checker step is a second Claude session or native `/code-review`.
 - **Round 5 — complete.** Superpowers won the planning head-to-head and is the single optional planning pack; planning-with-files is rejected (overlap). The kit slash command that remains is `/review-stack`. Claude Whiteboards: worth knowing about, not in the kit. Excalidraw MCP: rejected (connected but rendered nothing in the terminal; use Mermaid).
+- **Round 6 — complete, not in the kit.** The last 11 To evaluate catalog rows: 9 rejected; teach and Anatomy are optional, outside the kit. Details are in [`catalog/catalog.md`](catalog/catalog.md).
 
 | Item | Result |
 | --- | --- |
 | `CLAUDE.md` template | PASS |
 | Project permissions | PASS |
-| PreToolUse `guard.sh` (v4, 96/96) | PASS |
+| PreToolUse `guard.sh` (v4, 195/195) | PASS |
 | Slash command (`/review-stack`) | PASS (later revision: `/plan-files` removed; rules moved into `CLAUDE.md`. The migration slash command was removed; prod migrations run from the GitHub Action.) |
 | Statusline | PASS |
 | Desktop notifications | PASS |
@@ -146,9 +147,9 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 ## Catalog
 
-The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **11 Adopted**, **6 Optional**, **11 To evaluate**, **11 Rejected** (39 rows). No benchmark scores were recorded.
+The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **13 Adopted**, **8 Optional**, **0 To evaluate**, **21 Rejected** (42 rows). No benchmark scores were recorded.
 
-Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
+Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify, plus teach (a separate learning repo) and Anatomy (for demos), which stay outside the kit. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
 
 ## Further reading (from an X post, not part of the tested kit)
 
