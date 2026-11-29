@@ -232,6 +232,7 @@ t ALLOW "db push local" "supabase db push"
 t ALLOW "db start" "supabase db start"
 t ALLOW "db advisors security" "supabase db advisors --type security --fail-on warn"
 t ALLOW "gen types remote" "supabase gen types typescript --remote > lib/database.types.ts"
+t ALLOW "gh issue create" "gh issue create --label idea \"add a page\""
 t BLOCK "db push postgres url" "supabase db push --remote=postgres://postgres@127.0.0.1:5432/postgres --yes"
 t BLOCK "db push postgresql url" "supabase db push --remote=postgresql://postgres@127.0.0.1:5432/postgres --yes"
 t BLOCK "prod secret name in push" 'supabase db push --remote="$SUPABASE_PROD_DB_URL" --yes'

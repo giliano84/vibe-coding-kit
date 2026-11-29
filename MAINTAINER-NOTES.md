@@ -1,6 +1,8 @@
 # Maintainer notes
 
-To-do list for the repo owner before sharing this repo more widely. Delete each line when it's done, and delete this file when the list is empty.
+The setup guide "Zero to Production with Claude Code, GitHub, Supabase & Vercel" is the source of truth. When the kit and the guide disagree, the kit changes to match the guide, unless the owner says otherwise or the guide is unequivocally wrong.
+
+To-do list for the repo owner before sharing this repo more widely. Delete each line when it's done, and delete this file when the list is empty. Keep the source-of-truth line above.
 
 The test machine's nickname has been removed from the working tree (catalog notes, the shortlist, and the `results/` write-ups). Git history still contains it; history was not rewritten.
 

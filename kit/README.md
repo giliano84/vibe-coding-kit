@@ -47,7 +47,7 @@ The kit does not add an MCP server. Supabase MCP is optional, for later, read-on
 
 ## What you get
 
-- `CLAUDE.md` — about eight rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
+- `CLAUDE.md` — ten rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
 - `docs/app-spec.md` — a short plan template. Replace `<name>`.
 - `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder).
 - `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets.
@@ -61,6 +61,8 @@ The kit does not add an MCP server. Supabase MCP is optional, for later, read-on
 - `.claude/statusline.sh` — model, folder, branch, context, and session cost.
 
 There is no kit `/ship`, `/plan`, or `/review` command. Those names belong to Claude Code. Use native `/plan` (or Shift+Tab) and native `/ship` if you want them. `/ship` needs Claude Code 2.1.330 or later.
+
+Do not install a project skill or command named `code-review`. In a terminal session, that name replaces Claude Code's native `/code-review`. The kit's extra pass is `/review-stack`.
 
 ## Commands
 

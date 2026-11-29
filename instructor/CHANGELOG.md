@@ -2,6 +2,18 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (guide rules restored)
+
+- `CLAUDE.md` again includes the setup guide's Issue tracking, `Closes #<issue>`, `comment on`, naming, show-the-schema, ask-before-npm, and `supabase gen types typescript --remote` after each migration. Ten rules.
+- The test-first habit is only for functions with logic. Pages and components stay on the browser check.
+- The `code-review` warning now says the clash is in a terminal session.
+- `gh issue create` and `supabase gen types typescript --remote` are not blocked by the guard or by `settings.json`.
+
+## 2026-11-29 (habit rules and code-review warning)
+
+- `CLAUDE.md` plan rule now asks for open questions as a numbered list, each with a recommended answer. One new rule: reproduce a bug and add a failing test before the fix, and write a function's test first and run it failing before the code. Nine rules.
+- READMEs warn not to install a project skill or command named `code-review`, because it replaces native `/code-review`.
+
 ## 2026-11-29 (audience wording, lighter CI)
 
 - Wording: the docs, workflow comments and mock script now speak to you and your project. Audience framing is gone from `CHEATSHEET.md`, `README.md`, `kit/README.md`, `instructor/` and both workflows. History notes in `catalog/` and `results/` are unchanged.

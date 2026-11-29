@@ -1,5 +1,7 @@
 # Maintainer material
 
+The setup guide "Zero to Production with Claude Code, GitHub, Supabase & Vercel" is the source of truth. When the kit and the guide disagree, change the kit to match the guide, unless the owner says otherwise or the guide is unequivocally wrong.
+
 Not copied into your project. For your project, follow [CHEATSHEET.md](../CHEATSHEET.md) and [kit/README.md](../kit/README.md).
 
 - [run-mocks.sh](run-mocks.sh) — mock PreToolUse cases for `kit/.claude/hooks/guard.sh`. From the repo root: `bash instructor/run-mocks.sh`
