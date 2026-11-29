@@ -2,6 +2,11 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (habit rules and code-review warning)
+
+- `CLAUDE.md` plan rule now asks for open questions as a numbered list, each with a recommended answer. One new rule: reproduce a bug and add a failing test before the fix, and write a function's test first and run it failing before the code. Nine rules.
+- READMEs warn not to install a project skill or command named `code-review`, because it replaces native `/code-review`.
+
 ## 2026-11-29 (audience wording, lighter CI)
 
 - Wording: the docs, workflow comments and mock script now speak to you and your project. Audience framing is gone from `CHEATSHEET.md`, `README.md`, `kit/README.md`, `instructor/` and both workflows. History notes in `catalog/` and `results/` are unchanged.

@@ -68,12 +68,12 @@ Not needed to start. Install steps are in [`instructor/optional-packs.md`](instr
 - **[Superpowers](https://github.com/obra/superpowers)** — the single optional planning pack. Start with `/superpowers:brainstorming` and `/superpowers:writing-plans`.
 - **Claude Whiteboards** — worth knowing about, not in the kit. Not available in the Claude Code terminal.
 - **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** — core skill only.
-- **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`** — optional. Native `/code-review` is the review path.
+- **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`** — optional. Native `/code-review` is the review path. Do not install a project skill or command named `code-review`. That name replaces the native command.
 - **[Graphify](https://github.com/Graphify-Labs/graphify)** — advanced, only for a repo big enough to query.
 
 ## Native commands to know (Claude Code 2.1.332)
 
-- `/code-review` — default review (aliases `/review` and `/ship:review`; supports `--fix` and `--comment`)
+- `/code-review` — default review (aliases `/review` and `/ship:review`; supports `--fix` and `--comment`). Do not add a project skill or command with this name; it replaces the built-in.
 - `/review` — alias of `/code-review`; do not add a project command with this name
 - `/ship` — beta, bundled since Nov 23, 2026, needs v2.1.330+; commits, pushes, opens a PR, reviews, and watches CI. There is no kit `/ship`.
 - `/plan` — built-in plan mode; do not add a project command with this name. Stack plan rules live in `CLAUDE.md`.
