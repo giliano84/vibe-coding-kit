@@ -47,7 +47,7 @@ The kit does not add an MCP server. Supabase MCP is optional, for later, read-on
 
 ## What you get
 
-- `CLAUDE.md` — ten rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
+- `CLAUDE.md` — eleven rules, including plan-before-edit, a browser smoke test, and "which checks ran". It imports `@docs/app-spec.md`.
 - `docs/app-spec.md` — a short plan template. Replace `<name>`.
 - `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder).
 - `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets.
