@@ -2,6 +2,12 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (catalog: reject CloakBrowser)
+
+- `catalog/catalog.csv` and `catalog/catalog.md`: added CloakBrowser as Rejected (round 7). It is not a Claude Code skill, plugin, MCP server, or hook; getting past site protections is the wrong lesson for people building their own apps. Counts on this export: 12 Adopted, 9 Optional, 0 To evaluate, 22 Rejected (43 rows). Playwright MCP stays Optional.
+- `results/FINAL-RESULTS.md`: added a Round 7 line.
+- `README.md`: the catalog count line is 22 Rejected (43 rows).
+
 ## 2026-11-29 (Context7 MCP in the default kit; Playwright MCP optional)
 
 - `kit/.mcp.json` (new): `context7` (`@upstash/context7-mcp@4.9.1`), stdio through `npx`, project-scoped, no login. Passed in Rounds 2–3. You approve it once after the trust dialog.

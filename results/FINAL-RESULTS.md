@@ -40,6 +40,8 @@ Updated Nov 28, 2026 (America/New_York) after the Superpowers vs planning-with-f
 
 Updated Nov 29, 2026 (America/New_York) after Round 6: the 11 queued catalog items were closed (2 Optional outside the kit, 9 Rejected). Counts are now 13 Adopted, 8 Optional, 0 To evaluate, and 21 Rejected.
 
+Updated Nov 29, 2026 (America/New_York) after Round 7: CloakBrowser was tested and Rejected. Counts are now 12 Adopted, 9 Optional, 0 To evaluate, and 22 Rejected.
+
 **Ship to students as the default kit** (copy from `kit/`, then add MCP entries with `--scope project`):
 
 1. `CLAUDE.md` (warn that it overwrites; replace the `<name>` placeholder).
