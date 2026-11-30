@@ -32,14 +32,14 @@ git config core.hooksPath .githooks
 ```
 
 1. Replace `<name>` in `CLAUDE.md` (and in `docs/app-spec.md` if you copied the template).
-2. Accept the workspace trust dialog once, then approve the two MCP servers in `.mcp.json` (`context7`, `playwright`). Add `.playwright-mcp/` to `.gitignore`.
+2. Accept the workspace trust dialog once, then approve the Context7 MCP server in `.mcp.json`.
 3. Install `jq`. Without it, the guard blocks every command.
 4. Turn on **GitHub branch protection** for `main` and require the **`ci`** and **`db-check`** checks from `kit/.github/workflows/ci.yml`. GitHub enforces it for free only on a **public** repo. On a private repo (the guide's default) the Free plan doesn't enforce it. The guard and the pre-push hook are a speed bump, not a lock.
 5. Use the Supabase CLI from Step 2 of the setup guide. The workflows pin version `3.4.0`; set that pin to the version `supabase --version` prints, and never use `latest`.
 6. Put the prod Supabase ref in `.claude/prod-ref`. Dev migrations use `supabase db push --remote` (dry run first) only when `supabase projects list` and `supabase status` show the linked project is dev. Prod migrations run from `migrate-prod.yml` after a merge. Before merging that workflow, you set the secret in your own terminal (`gh secret set SUPABASE_PROD_DB_URL`). Claude never sets or sees it. Details are in [`kit/README.md`](kit/README.md).
 7. For planning, use `/model fable` and then `/effort high` (or `/effort xhigh`). Switch back with `/model` before the build. Details and the gateway form `/model claude-fable-5-2` are in [`kit/README.md`](kit/README.md).
 
-The default kit adds two pinned, project-scoped MCP servers with no login: Context7 (library docs) and Playwright (headless browser for the smoke test). Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
+The default kit adds one pinned, project-scoped MCP server with no login: Context7 (library docs). Playwright MCP is optional. Supabase MCP is optional, later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
 
 To check the guard, run the mock suite from this repo, not from your project:
 
@@ -49,7 +49,7 @@ bash instructor/run-mocks.sh
 
 ## Recommended default kit
 
-This is what you copy into your project. Its only MCP servers are Context7 and Playwright, in `.mcp.json`. Native `/code-review` remains available. Your day-to-day path is the cheat sheet, not a pile of commands.
+This is what you copy into your project. Its only MCP server is Context7, in `.mcp.json`. Native `/code-review` remains available. Your day-to-day path is the cheat sheet, not a pile of commands.
 
 1. `CLAUDE.md` (it overwrites; replace `<name>`), plus the `docs/app-spec.md` template if you have no plan yet.
 2. `.claude/settings.json`. Routine writes are allowed (`git add`, `git commit`, `git push origin HEAD` on a non-main branch, `git switch -c`, `npm run`, `gh pr create`), plus the Context7 tools. `gh api` asks. Claude can't edit `.mcp.json`. Pushes to `main` are denied by exact name, so `main-menu` is allowed. `Edit` rules block changes to `.claude/**` and `.githooks/**`.
@@ -57,11 +57,11 @@ This is what you copy into your project. Its only MCP servers are Context7 and P
 4. The RLS auditor only. `code-reviewer` and `test-runner` are gone. Lint, typecheck, and tests are a `CLAUDE.md` rule, part of `/review-stack`, and the `ci` check.
 5. `/review-stack` (checks and a browser smoke test). Do not add project commands named `/plan`, `/review`, or `/ship`. There is no migration slash command.
 6. Status line and notifications.
-7. `.mcp.json`: Context7 (`@upstash/context7-mcp@4.9.1`) for current library docs and Playwright (`@playwright/mcp@0.0.86 --isolated --headless`) for the browser smoke test when Claude Code has no browser of its own. Gitignore `.playwright-mcp/`.
+7. `.mcp.json`: Context7 (`@upstash/context7-mcp@4.9.1`) for current library docs.
 8. `.github/workflows/ci.yml` (`ci` and `db-check`) and `.github/workflows/migrate-prod.yml`, added later in the guide's Steps 6 and 7. Branch protection on public `main` must require `ci` and `db-check`.
 9. The Supabase CLI from the guide's Step 2, with the workflows pinned to the same version (`3.4.0` in the kit).
 
-Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, comes later: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not part of the kit. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), otherwise the kit's Playwright MCP server.
+Optional packs (Superpowers, UI UX Pro Max, code-review-and-quality, Graphify, Playwright MCP) are in [`instructor/optional-packs.md`](instructor/optional-packs.md). Supabase MCP, if used at all, comes later: read-only, dev project only, `read_only=true` and `project_ref` set before the first login. Vercel MCP is not part of the kit. The browser check uses Claude Code's own browser or Chrome (`claude --chrome`), otherwise `npx playwright`. Playwright MCP is optional, for terminal-only sessions or logged-out testing.
 
 ## Optional add-ons
 
@@ -72,6 +72,7 @@ Not needed to start. Install steps are in [`instructor/optional-packs.md`](instr
 - **[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)** — core skill only.
 - **[agent-skills](https://github.com/addyosmani/agent-skills) `code-review-and-quality`** — optional. Native `/code-review` is the review path. Do not install a project skill or command named `code-review`. In a terminal session, that name replaces the native command.
 - **[Graphify](https://github.com/Graphify-Labs/graphify)** — advanced, only for a repo big enough to query.
+- **[Playwright MCP](https://github.com/microsoft/playwright-mcp)** — a headless browser for terminal-only sessions or logged-out testing. Claude Code's own browser covers the default path.
 
 ## Native commands to know (Claude Code 2.1.332)
 
@@ -107,7 +108,7 @@ Tested on a disposable machine with Claude Code 2.1.332 on Nov 27–28, 2026, Am
 | Subagents (`code-reviewer`, `test-runner`, `supabase-rls-auditor`) | PASS |
 | PostToolUse Prettier hook | PASS |
 | `gh` CLI + optional GitHub MCP | PASS |
-| Playwright MCP | PASS |
+| Playwright MCP | PASS (now optional; Claude Code's own browser covers the default path) |
 | planning-with-files | PASS in earlier rounds; now rejected (overlaps Superpowers; keep one) |
 | UI UX Pro Max | PASS (now optional; core skill only) |
 | agent-skills (`code-review-and-quality`) | PASS (now optional; native `/code-review` is the default) |
@@ -148,9 +149,9 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 ## Catalog
 
-The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **13 Adopted**, **8 Optional**, **0 To evaluate**, **21 Rejected** (42 rows). No benchmark scores were recorded.
+The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **12 Adopted**, **9 Optional**, **0 To evaluate**, **21 Rejected** (42 rows). No benchmark scores were recorded.
 
-Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify, plus teach (a separate learning repo) and Anatomy (for demos), which stay outside the kit. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
+Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) and Playwright MCP next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify, plus teach (a separate learning repo) and Anatomy (for demos), which stay outside the kit. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
 
 ## Further reading (from an X post, not part of the tested kit)
 
