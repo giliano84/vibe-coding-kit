@@ -14,7 +14,7 @@ From your project folder (macOS, Linux, or Git Bash on Windows):
 
 ```bash
 git clone --depth 1 https://github.com/giliano84/vibe-coding-kit ../vibe-coding-kit-tmp
-cp -r ../vibe-coding-kit-tmp/kit/.claude ../vibe-coding-kit-tmp/kit/.githooks ../vibe-coding-kit-tmp/kit/CLAUDE.md .
+cp -r ../vibe-coding-kit-tmp/kit/.claude ../vibe-coding-kit-tmp/kit/.githooks ../vibe-coding-kit-tmp/kit/.mcp.json ../vibe-coding-kit-tmp/kit/CLAUDE.md .
 git config core.hooksPath .githooks
 ```
 
@@ -31,7 +31,7 @@ The `git config` command turns on the versioned pre-push hook, which rejects a p
 Then:
 
 1. In `CLAUDE.md` (and `docs/app-spec.md` if you copied the template), replace the `<name>` placeholder with the project name.
-2. Accept the workspace trust dialog once. Hooks and the allow list stay off until you do.
+2. Accept the workspace trust dialog once. Hooks and the allow list stay off until you do. Claude Code then asks once whether to use the MCP server in `.mcp.json` (`context7`): approve it.
 3. Install `jq` (`brew install jq`, `winget install jqlang.jq`, or `apt-get install jq`). Without it, the guard blocks every command.
 4. Turn on **GitHub branch protection** for `main`. This is the real stop. The guard and the pre-push hook are a speed bump: they catch common mistakes, and a determined command can still get around them. GitHub enforces it for free only on a **public** repo. The guide makes a private repo, and on the Free plan GitHub shows the setting but doesn't enforce it. Then the guard, the pre-push hook and your own review before merging are the stops.
    - Require a pull request before merging.
@@ -54,7 +54,7 @@ Then:
    - To change only this session, run `/model` with no argument and press `s` on the Fable row. Left and right arrows in that picker change effort. Session-only effort needs Claude Code 2.1.257 or later.
 10. Do not run Claude Code's `/statusline` command. That writes a script under `~/.claude/`. This kit already has a status line.
 
-The kit does not add an MCP server. Supabase MCP is optional, for later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
+The kit adds one MCP server in `.mcp.json`, pinned and project-scoped, with no login: `context7` (current library docs; its tools are on the allow list). Claude can't edit `.mcp.json`. Playwright MCP is optional (see `instructor/optional-packs.md` in the kit repo). Supabase MCP is optional, for later, read-only, and pinned to the dev project. Vercel MCP is not part of the kit.
 
 ## What you get
 
@@ -62,7 +62,8 @@ The kit does not add an MCP server. Supabase MCP is optional, for later, read-on
 - `docs/app-spec.md` — a short plan template. Replace `<name>`.
 - `.github/workflows/ci.yml` — the pull-request check branch protection should require, including the `db-check` job (it skips when there is no `supabase/` folder). Added in the guide's Step 6.
 - `.github/workflows/migrate-prod.yml` — applies `supabase/migrations/` to prod after a merge to main. It reads `SUPABASE_PROD_DB_URL` from GitHub Actions secrets. Added in the guide's Step 7, after the secret is set.
-- `.claude/settings.json` — allows routine git, `npm run`, and `gh pr create`. Asks before `gh api`. Denies pushes to `main` by exact name (`main-menu` is not denied), force-push, `gh pr merge`, recursive `rm`, and `supabase db reset`. Read denies for real env files and `.vercel/**` match at any depth. `Edit` and `Write` denies cover `.claude/**` and `.githooks/**`. Claude Code applies `Edit` rules to writes; the `Write` rules are there so the deny is visible in the file.
+- `.mcp.json` — `context7` (`@upstash/context7-mcp@4.9.1`). Update the pin on purpose, never to `latest`.
+- `.claude/settings.json` — allows routine git, `npm run`, `gh pr create`, and the `context7` tools. Asks before `gh api`. Denies pushes to `main` by exact name (`main-menu` is not denied), force-push, `gh pr merge`, recursive `rm`, and `supabase db reset`. Read denies for real env files and `.vercel/**` match at any depth. `Edit` and `Write` denies cover `.claude/**`, `.githooks/**`, and `.mcp.json`. Claude Code applies `Edit` rules to writes; the `Write` rules are there so the deny is visible in the file.
 - `.claude/hooks/guard.sh` — a PreToolUse speed bump, invoked with `bash`, with `"onFailure": "block"`. It is not a lock.
 - `.claude/hooks/notify.sh` — desktop or terminal ping when Claude finishes or is waiting.
 - `.claude/prod-ref` — the prod project ref, one line.
@@ -89,5 +90,7 @@ Do not install a project skill or command named `code-review`. In a terminal ses
 It blocks a list of common dangerous commands (pushing `main`, force-push, reading `.env` files, `supabase db reset`, `vercel --prod`, piping a download into a shell). It misses disguised commands. GitHub branch protection is what actually stops a push to `main`. If Claude says blocked or denied, stop and ask. Do not look for a way around it.
 
 ## Platform notes
+
+The `context7` server starts with `npx`, so it needs Node from the guide's Step 2. On native Windows, if it fails to start, change its `command` to `cmd` and put `/c`, `npx` in front of its `args` (you edit `.mcp.json` yourself; Claude can't).
 
 The hooks and the status line are bash scripts and need `jq`. They have not been tested on Windows or in Claude Code Desktop. The status line is a terminal feature. `notify.sh` uses `osascript` (macOS) or `notify-send` (Linux), and falls back to the terminal bell.

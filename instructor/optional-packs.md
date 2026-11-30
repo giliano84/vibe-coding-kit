@@ -109,3 +109,13 @@ Re-running `graphify install --project` restores the bare `graphify` commands; r
 ## Prettier
 
 The PostToolUse `format.sh` hook was removed from the default kit. Lint, typecheck, and tests run from `CLAUDE.md` and `/review-stack`, and the `ci` GitHub check runs them on the pull request. A project can still add Prettier as a devDependency without a hook.
+
+## Playwright MCP
+
+Optional. Claude Code's own browser (the desktop Browser pane, or Chrome with `claude --chrome`) covers the kit's browser check. Add this only for terminal-only sessions or when you want a logged-out browser with no saved sign-ins.
+
+```bash
+claude mcp add --scope project playwright -- npx -y @playwright/mcp@0.0.86 --isolated --headless
+```
+
+Pin the version (0.0.86 on 2026-11-29); never `latest`. Add `.playwright-mcp/` to `.gitignore`. If it says its browser is missing, let Claude run the server's own install tool. On native Windows, use `cmd /c npx` if it won't start. Its calls ask for approval; leave them that way.

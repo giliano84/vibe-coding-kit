@@ -2,7 +2,7 @@
 description: Run lint, typecheck, and tests, then smoke-test the change in a browser before a PR
 disable-model-invocation: true
 ---
-Native `/code-review` is the code review. This command is an extra pass for this stack. Do not edit files. Do not add an MCP server.
+Native `/code-review` is the code review. This command is an extra pass for this stack. Do not edit files. Do not add or change MCP servers.
 
 1. Review the current uncommitted changes (`git diff` and `git diff --staged`). Report Must fix, Should fix, and Nice to have. Look for exposed secrets, missing auth, Supabase tables without RLS, missing error handling, and anything that would break the Vercel build.
 2. Run `npm run lint`, `npm run typecheck` (or `npx tsc --noEmit` when there is no typecheck script), and `npm test`. Skip a command only when `package.json` has no such script, and say that you skipped it. Report which checks ran and what passed.

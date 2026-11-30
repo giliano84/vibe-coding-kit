@@ -16,7 +16,8 @@
       "Bash(gh pr create *)",
       "Bash(gh issue list *)",
       "Bash(gh issue view *)",
-      "Bash(gh run view *)"
+      "Bash(gh run view *)",
+      "mcp__context7"
     ],
     "ask": [
       "Bash(gh api *)"
@@ -33,6 +34,8 @@
       "Edit(.githooks/**)",
       "Write(.claude/**)",
       "Write(.githooks/**)",
+      "Edit(.mcp.json)",
+      "Write(.mcp.json)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Bash(git push origin main)",

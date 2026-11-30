@@ -2,6 +2,19 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (Context7 MCP in the default kit; Playwright MCP optional)
+
+- `kit/.mcp.json` (new): `context7` (`@upstash/context7-mcp@4.9.1`), stdio through `npx`, project-scoped, no login. Passed in Rounds 2–3. You approve it once after the trust dialog.
+- `kit/.claude/settings.json`: allow `mcp__context7` (read-only docs). Deny `Edit(.mcp.json)` and `Write(.mcp.json)`, so Claude can't add or change servers. Now 17 allow, 1 ask, 50 deny. No guard change: the guard only sees Bash.
+- `kit/CLAUDE.md`: new Tools section (look up unsure library APIs with Context7; don't add or change MCP servers). Rule 2: if neither Claude Code browser is available and `npx playwright` isn't possible, say the browser check couldn't run. Still eleven rules.
+- Playwright MCP moved to Optional (catalog: 12 Adopted, 9 Optional). Claude Code's own browser covers the guide's Desktop path; Playwright MCP is for terminal-only sessions or logged-out testing. Setup in `instructor/optional-packs.md`, pinned to 0.0.86.
+- Copy set is now `.claude/`, `.githooks/`, `.mcp.json` and `CLAUDE.md`. Windows: if Context7 won't start, use `cmd /c npx`.
+- READMEs and catalog rows updated to match.
+
+## 2026-11-29 (README numbers)
+
+- `README.md`: the guard row and Round 1 line say 195/195 mocks (was 96/96). Catalog counts match the export: 12 Adopted, 9 Optional, 0 To evaluate, 21 Rejected (42 rows), after Playwright MCP moved to Optional. Round 6 added to the results summary. No kit changes.
+
 ## 2026-11-29 (work doesn't have to be linear)
 
 Matches the guide's Step 7 suggestions "It doesn't have to be a straight line". The guarantees stay: never push to main, merge only through a PR with a green check, prod migrations only from the Action.
