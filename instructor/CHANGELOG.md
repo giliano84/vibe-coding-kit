@@ -2,6 +2,15 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-11-29 (Context7 and Playwright MCP in the default kit)
+
+- `kit/.mcp.json` (new): `context7` (`@upstash/context7-mcp@4.9.1`) and `playwright` (`@playwright/mcp@0.0.86 --isolated --headless`), both stdio through `npx`, project-scoped, no login. Both passed in Rounds 2–3. You approve them once after the trust dialog.
+- `kit/.claude/settings.json`: allow `mcp__context7` (read-only docs). Deny `Edit(.mcp.json)` and `Write(.mcp.json)`, so Claude can't add or change servers. Now 17 allow, 1 ask, 50 deny. Playwright calls still ask. No guard change: the guard only sees Bash.
+- `kit/CLAUDE.md`: new Tools section (look up unsure library APIs with Context7; don't add or change MCP servers). Rule 2's fallback browser is the `playwright` MCP server instead of `npx playwright`. Still eleven rules.
+- `/review-stack`: same fallback.
+- Copy set is now `.claude/`, `.githooks/`, `.mcp.json` and `CLAUDE.md`. Gitignore `.playwright-mcp/`. Windows: if a server won't start, use `cmd /c npx`.
+- READMEs and catalog rows updated to match.
+
 ## 2026-11-29 (README numbers)
 
 - `README.md`: the guard row and Round 1 line say 195/195 mocks (was 96/96). Catalog counts match the export: 13 Adopted, 8 Optional, 0 To evaluate, 21 Rejected (42 rows). Round 6 added to the results summary. No kit changes.
