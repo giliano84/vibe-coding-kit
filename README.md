@@ -149,7 +149,7 @@ All model calls in Rounds 1–3 were short Haiku `--print` sessions. **Total (Ro
 
 ## Catalog
 
-The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Nov 29, 2026 (America/New_York): **12 Adopted**, **9 Optional**, **0 To evaluate**, **22 Rejected** (43 rows). No benchmark scores were recorded.
+The catalog export in [`catalog/catalog.md`](catalog/catalog.md) was updated Dec 4, 2026 (America/New_York): **12 Adopted**, **9 Optional**, **1 To evaluate**, **27 Rejected** (49 rows). Six safety-watch entries from Sk8 (rated Dec 3) were added; they are not kit verdicts. No new benchmark scores were recorded.
 
 Core kit items are Adopted. Optional adds Supabase MCP (read-only, dev project, for later) and Playwright MCP next to Superpowers, Claude Whiteboards, UI UX Pro Max, agent-skills, and Graphify, plus teach (a separate learning repo) and Anatomy (for demos), which stay outside the kit. Vercel MCP is Rejected for this kit. planning-with-files, Excalidraw MCP, and Codex cross-review stay Rejected; taste-skill remains a kit-default skip.
 

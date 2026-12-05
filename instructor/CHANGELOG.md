@@ -2,6 +2,11 @@
 
 Moved here from `kit/CHANGELOG.md`. The copied kit has no changelog.
 
+## 2026-12-04 (catalog: Sk8 safety-watch entries)
+
+- `catalog/catalog.csv` and `catalog/catalog.md`: added six safety-watch entries from Sk8 (rated Dec 3, 2026), logged after Sebastian approved them. They are not kit verdicts. This export adds four safety columns (Safety rating, Safety reason, Safety source, Safety checked). Avoid and Caution rows are Rejected so kit counts stay clear. NVIDIA SkillSpector is To evaluate (not Adopted) because it has not been evaluated for the kit. The existing taste-skill row keeps its Rejected kit skip; only its safety fields are filled. Counts: 12 Adopted, 9 Optional, 1 To evaluate, 27 Rejected (49 rows).
+- `results/FINAL-RESULTS.md` and `README.md`: catalog counts updated to match.
+
 ## 2026-11-29 (catalog: reject CloakBrowser)
 
 - `catalog/catalog.csv` and `catalog/catalog.md`: added CloakBrowser as Rejected (round 7). It is not a Claude Code skill, plugin, MCP server, or hook; getting past site protections is the wrong lesson for people building their own apps. Counts on this export: 12 Adopted, 9 Optional, 0 To evaluate, 22 Rejected (43 rows). Playwright MCP stays Optional.

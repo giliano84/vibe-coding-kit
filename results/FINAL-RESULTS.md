@@ -42,6 +42,8 @@ Updated Nov 29, 2026 (America/New_York) after Round 6: the 11 queued catalog ite
 
 Updated Nov 29, 2026 (America/New_York) after Round 7: CloakBrowser was tested and Rejected. Counts are now 12 Adopted, 9 Optional, 0 To evaluate, and 22 Rejected.
 
+Updated Dec 4, 2026 (America/New_York): six safety-watch entries from Sk8 (rated Dec 3, 2026) were added to the catalog; they are not kit verdicts. Counts are now 12 Adopted, 9 Optional, 1 To evaluate, and 27 Rejected.
+
 **Ship to students as the default kit** (copy from `kit/`, then add MCP entries with `--scope project`):
 
 1. `CLAUDE.md` (warn that it overwrites; replace the `<name>` placeholder).
